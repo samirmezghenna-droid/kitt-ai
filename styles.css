@@ -155,3 +155,39 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   .system-check{margin:5px 0 2px;font-size:13px}
   .system-meta{font-size:6px}
 }
+
+
+/* iPhone Duo: standalone layout on both the compact outer and wide inner displays */
+@media (display-mode:standalone) and (max-width:900px) {
+  .cockpit{
+    height:96svh;
+    min-height:0;
+    gap:clamp(5px,1vw,10px);
+    grid-template-columns:minmax(54px,16%) minmax(0,1fr) minmax(54px,16%);
+  }
+  .center-console{justify-content:space-between;padding:4px 0}
+  .modulator-wrap{flex:1 1 auto;min-height:0;padding:0 0 4px}
+  .voicebox{height:clamp(210px,34svh,310px);flex:0 0 auto}
+  .voice-display{gap:clamp(24px,5vw,46px);padding:3px 6px}
+  .voice-column{flex-basis:clamp(32px,6vw,52px)}
+  .voice-column i{height:clamp(8px,1.25vh,12px);min-height:7px}
+  .modulator-caption{margin-top:7px;font-size:clamp(12px,2vw,17px)}
+  #subline{margin-top:3px;font-size:clamp(10px,1.4vw,12px)}
+  .drive-modes{gap:5px;margin:6px auto;width:min(100%,360px)}
+  .mode-key{min-height:clamp(36px,5.4vh,52px);font-size:clamp(15px,2.5vw,22px);border-radius:8px}
+  .talk-area{gap:4px;margin-top:4px}
+  .talk-button{width:88%;min-height:clamp(44px,6vh,56px);font-size:clamp(14px,2vw,17px);border-radius:9px}
+  .talk-button small{font-size:10px}
+  .wake-button{padding:4px;font-size:clamp(8px,1.1vw,10px)}
+  .system-check{margin:5px 0 2px;font-size:clamp(13px,1.8vw,16px)}
+  .system-meta{font-size:7px}
+}
+@media (display-mode:standalone) and (min-width:601px) and (max-width:900px) and (orientation:landscape) {
+  .cockpit{height:96svh;grid-template-columns:14% minmax(0,1fr) 14%}
+  .modulator-wrap{padding:0}
+  .voicebox{height:clamp(150px,34svh,240px)}
+  .drive-modes{flex-direction:row;width:100%;gap:8px;margin:6px 0}
+  .mode-key{flex:1;min-height:clamp(42px,8vh,58px);font-size:clamp(13px,2vw,20px)}
+  .talk-area{flex-direction:row;justify-content:center}
+  .talk-button{width:50%}
+}
