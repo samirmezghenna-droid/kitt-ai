@@ -68,3 +68,28 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
  .voice-column{flex-basis:clamp(24px,4vw,38px);gap:3px}
  .voice-column i{height:5px;min-height:4px}
 }
+
+/* Minimal KITT scanner: three LED columns only, no red enclosure */
+.voicebox{
+ height:clamp(170px,27vh,250px);
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+}
+.voice-display{gap:clamp(24px,4.5vw,52px);padding:10px 12px}
+.voice-column{flex-basis:clamp(40px,6.2vw,66px);gap:clamp(3px,.7vh,6px)}
+.voice-column i{height:clamp(6px,1.15vh,11px);min-height:5px;border-radius:2px}
+.modulator-title{display:none!important}
+@media(max-width:520px){
+ .voicebox{height:clamp(160px,24vh,220px)}
+ .voice-display{gap:clamp(20px,7vw,36px);padding:10px 6px}
+ .voice-column{flex-basis:clamp(28px,8vw,42px);gap:4px}
+ .voice-column i{height:7px;min-height:6px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .voicebox{height:clamp(110px,29vh,155px)}
+ .voice-display{gap:clamp(18px,3vw,30px)}
+ .voice-column{flex-basis:clamp(25px,4vw,40px);gap:3px}
+ .voice-column i{height:5px;min-height:4px}
+}
