@@ -133,3 +133,25 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
  filter:brightness(1.8)!important;
  box-shadow:0 0 8px #ff3448,0 0 18px #ff001c,0 0 28px #ff001c!important;
 }
+
+
+/* iPhone Home Screen app: prioritize the KITT scanner over the controls */
+@media (display-mode:standalone) and (max-width:600px) {
+  .cockpit{height:96svh;min-height:0;gap:4px;grid-template-columns:minmax(48px,17%) minmax(0,1fr) minmax(48px,17%)}
+  .center-console{justify-content:space-between;padding:4px 0}
+  .modulator-wrap{flex:1 1 auto;min-height:0;padding:0 0 4px}
+  .voicebox{height:clamp(210px,31svh,290px);flex:0 0 auto}
+  .voice-display{gap:clamp(22px,7vw,38px);padding:3px 4px}
+  .voice-column{flex-basis:clamp(30px,8.5vw,44px)}
+  .voice-column i{height:clamp(8px,1.25vh,11px);min-height:7px}
+  .modulator-caption{margin-top:7px;font-size:clamp(11px,3vw,15px)}
+  #subline{margin-top:3px;font-size:10px}
+  .drive-modes{gap:5px;margin:6px auto;width:min(100%,290px)}
+  .mode-key{min-height:clamp(34px,5.2vh,46px);font-size:clamp(14px,3.8vw,19px);border-radius:8px}
+  .talk-area{gap:4px;margin-top:4px}
+  .talk-button{width:88%;min-height:clamp(42px,6vh,52px);font-size:14px;border-radius:9px}
+  .talk-button small{font-size:10px}
+  .wake-button{padding:4px;font-size:7px}
+  .system-check{margin:5px 0 2px;font-size:13px}
+  .system-meta{font-size:6px}
+}
