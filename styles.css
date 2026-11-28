@@ -93,3 +93,21 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
  .voice-column{flex-basis:clamp(25px,4vw,40px);gap:3px}
  .voice-column i{height:5px;min-height:4px}
 }
+
+/* Tighten the scanner composition: LEDs fill their available area */
+.voicebox{height:clamp(190px,29vh,270px)}
+.voice-display{align-items:stretch;gap:clamp(22px,4vw,46px);padding:4px 8px}
+.voice-column{height:100%;justify-content:space-between;gap:clamp(2px,.45vh,4px);flex-basis:clamp(42px,6.5vw,68px)}
+.voice-column i{height:clamp(8px,1.35vh,12px);min-height:7px;flex:0 0 auto}
+@media(max-width:520px){
+ .voicebox{height:clamp(190px,27vh,245px)}
+ .voice-display{gap:clamp(20px,6vw,32px);padding:4px 4px}
+ .voice-column{flex-basis:clamp(31px,8.5vw,44px);gap:3px}
+ .voice-column i{height:clamp(8px,1.2vh,10px);min-height:7px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .voicebox{height:clamp(120px,32vh,165px)}
+ .voice-display{gap:clamp(18px,3vw,30px)}
+ .voice-column{flex-basis:clamp(26px,4.2vw,40px);gap:2px}
+ .voice-column i{height:clamp(5px,1.5vh,8px);min-height:5px}
+}
