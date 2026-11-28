@@ -111,3 +111,25 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
  .voice-column{flex-basis:clamp(26px,4.2vw,40px);gap:2px}
  .voice-column i{height:clamp(5px,1.5vh,8px);min-height:5px}
 }
+
+/* Scanner brightness states: subdued standby, vivid while KITT speaks */
+.voice-column i{
+ opacity:.34!important;
+ filter:brightness(.62)!important;
+ box-shadow:0 0 2px #b0001644,0 0 5px #8b001044!important;
+}
+.voice-column i.meter-on{
+ opacity:.42!important;
+ filter:brightness(.72)!important;
+ box-shadow:0 0 3px #d0001a66,0 0 7px #a0001855!important;
+}
+.voicebox.speaking .voice-column i{
+ opacity:.9!important;
+ filter:brightness(1.35)!important;
+ box-shadow:0 0 6px #ff1028,0 0 14px #ff001cbb,0 0 22px #c90018aa!important;
+}
+.voicebox.speaking .voice-column i.meter-on{
+ opacity:1!important;
+ filter:brightness(1.8)!important;
+ box-shadow:0 0 8px #ff3448,0 0 18px #ff001c,0 0 28px #ff001c!important;
+}
