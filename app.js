@@ -48,30 +48,43 @@ function stopMeter() {
 function startMeter() {
   const module = document.querySelector(".scanner-module");
   if (!module || meterTimer !== null) return;
-  const sideLeds = [...module.querySelectorAll(".scanner-side i")];
+  const leftLeds = [...module.querySelectorAll(".scanner-left i")];
+  const rightLeds = [...module.querySelectorAll(".scanner-right i")];
   const core = module.querySelector(".scanner-core");
   const startedAt = performance.now();
 
-  // Original French KITT reference: one tall central red light,
-  // flanked symmetrically by three short horizontal LEDs on each side.
-  // The side LEDs breathe in a restrained sequence; there is no horizontal sweep.
+  // Trois faisceaux horizontaux, allumés en miroir, qui descendent
+  // puis remontent comme un balayage de voicebox. Le rythme accélère
+  // lorsque KITT parle; au repos le mouvement reste discret.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    const phase = time * (speaking ? 3.2 : 1.65);
-    const pulse = (Math.sin(phase) + 1) / 2;
+    const stepDuration = speaking ? 0.24 : 0.58;
+    const phase = ((time / stepDuration) % 4);
+    const step = phase < 2 ? Math.floor(phase) : 2 - Math.floor(phase - 2);
+    const fraction = phase - Math.floor(phase);
+    const pulse = (Math.sin(time * (speaking ? 5.2 : 2.0)) + 1) / 2;
+
     if (core) {
-      const glow = speaking ? 0.82 + pulse * 0.18 : 0.58 + pulse * 0.12;
+      const glow = speaking ? 0.88 + pulse * 0.12 : 0.48 + pulse * 0.10;
       core.style.setProperty("--core-glow", String(glow));
     }
-    sideLeds.forEach((led, index) => {
-      const pairPhase = Math.sin(phase - Math.abs(index - 1) * 0.42);
-      const level = speaking ? 0.62 + (pairPhase + 1) * 0.19 : 0.30 + (pairPhase + 1) * 0.12;
-      led.style.setProperty("--led-level", String(level));
+
+    [leftLeds, rightLeds].forEach(side => {
+      side.forEach((led, index) => {
+        const distance = Math.abs(index - step);
+        const level = distance === 0 ? (speaking ? 1 : 0.82)
+          : distance === 1 ? (speaking ? 0.48 : 0.28) : 0.12;
+        led.style.setProperty("--led-level", String(level));
+        led.style.filter = distance === 0 ? "brightness(1.7)" : "brightness(1)";
+        led.style.boxShadow = distance === 0
+          ? "0 0 8px #ff263b, 0 0 17px #e00020"
+          : "0 0 4px #a00018";
+      });
     });
     module.classList.toggle("speaking", Boolean(speaking));
   };
   paint(0);
-  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 55);
+  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 45);
 }
 startMeter();
 
