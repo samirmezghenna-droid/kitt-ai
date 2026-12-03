@@ -81,20 +81,19 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Balayage horizontal : la lumière va de la colonne gauche à la droite,
-  // puis revient. La colonne centrale reste constamment la plus intense.
+  // La colonne centrale s'allume entièrement. Sur les colonnes latérales,
+  // l'allumage part de la LED du milieu et s'étend vers les deux extrémités.
   const paint = (time) => {
     const box = document.querySelector(".voicebox");
     const speaking = Boolean(box?.classList.contains("speaking") || window.speechSynthesis?.speaking);
-    const phase = (time * 0.82) % 2;
-    const sweepPosition = phase <= 1 ? phase * 2 : (2 - phase) * 2;
-    columns.forEach((column, columnIndex) => {
+    const progress = ((time * 1.25) % 1) * 3.6;
+
+    columns.forEach((column) => {
       const leds = [...column.querySelectorAll("i")];
       const isCenter = column.classList.contains("scanner-center-column");
-      const sidePosition = columnIndex === 0 ? 0 : 2;
-      const proximity = Math.max(0, 1 - Math.abs(sweepPosition - sidePosition) / 2);
-      const strength = isCenter ? 1 : 0.16 + proximity * 0.62;
-      leds.forEach((led) => {
+      const middle = (leds.length - 1) / 2;
+
+      leds.forEach((led, index) => {
         if (!speaking) {
           led.classList.remove("meter-on");
           led.style.opacity = "0.12";
@@ -102,15 +101,20 @@ function startMeter() {
           led.style.boxShadow = "none";
           return;
         }
-        led.classList.toggle("meter-on", strength > 0.2);
-        led.style.opacity = String(isCenter ? 1 : 0.12 + strength * 0.72);
-        led.style.filter = `brightness(${isCenter ? 1.9 : 0.72 + strength * 1.1})`;
-        led.style.boxShadow = strength > 0.2
-          ? `0 0 ${3 + strength * 8}px rgba(255,25,48,${0.25 + strength * 0.7}), 0 0 13px rgba(220,0,30,${strength * 0.55})`
+
+        const distanceFromMiddle = Math.abs(index - middle);
+        const wave = isCenter ? 1 : Math.max(0, Math.min(1, progress - distanceFromMiddle + 1));
+        const intensity = isCenter ? 1 : wave;
+        led.classList.toggle("meter-on", intensity > 0.08);
+        led.style.opacity = String(isCenter ? 1 : 0.12 + intensity * 0.82);
+        led.style.filter = `brightness(${isCenter ? 1.9 : 0.72 + intensity * 1.25})`;
+        led.style.boxShadow = intensity > 0.08
+          ? `0 0 ${3 + intensity * 8}px rgba(255,25,48,${0.25 + intensity * 0.7}), 0 0 13px rgba(220,0,30,${intensity * 0.55})`
           : "none";
       });
     });
   };
+
   paint(0);
   meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 45);
 }
