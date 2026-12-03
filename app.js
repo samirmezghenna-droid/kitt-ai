@@ -81,27 +81,30 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Voicebox KITT : trois colonnes verticales, la centrale plus haute.
-  // Les segments montent et descendent comme un vumètre pendant la voix.
+  // Le centre s'allume entièrement ; les côtés rayonnent depuis leur milieu.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    columns.forEach((column, columnIndex) => {
+    columns.forEach((column) => {
       const leds = [...column.querySelectorAll("i")];
-      const phase = time * 7.2 + columnIndex * 1.15;
       const isCenter = column.classList.contains("scanner-center-column");
-      const wave = Math.abs(Math.sin(phase)) * (0.78 + 0.22 * Math.sin(phase * 0.37 + columnIndex));
-      // The center column carries the main sweep; side columns stay shorter.
-      const level = speaking
-        ? (isCenter ? 0.28 + 0.72 * wave : 0.08 + 0.38 * wave)
-        : 0;
+      const pulse = 0.78 + 0.22 * Math.sin(time * 7.2);
+      const middle = (leds.length - 1) / 2;
       leds.forEach((led, ledIndex) => {
-        const fromBottom = leds.length - 1 - ledIndex;
-        const lit = speaking && fromBottom / leds.length < level;
+        if (!speaking) {
+          led.classList.remove("meter-on");
+          led.style.opacity = "0.12";
+          led.style.filter = "brightness(.72)";
+          led.style.boxShadow = "none";
+          return;
+        }
+        const distance = Math.abs(ledIndex - middle);
+        const intensity = isCenter ? 1 : Math.max(0.18, 1 - distance * 0.25);
+        const lit = isCenter || intensity * pulse > 0.28;
         led.classList.toggle("meter-on", lit);
-        led.style.opacity = speaking ? (lit ? "1" : "0.24") : "0.12";
-        led.style.filter = speaking && lit ? "brightness(1.7)" : "brightness(.72)";
-        led.style.boxShadow = speaking && lit
-          ? "0 0 5px rgba(255,20,45,.9), 0 0 11px rgba(220,0,30,.65)"
+        led.style.opacity = isCenter ? "1" : String(0.22 + 0.68 * intensity * pulse);
+        led.style.filter = `brightness(${isCenter ? 1.55 : 0.85 + intensity * 0.55})`;
+        led.style.boxShadow = lit
+          ? `0 0 ${isCenter ? 7 : 4 + intensity * 3}px rgba(255,20,45,${0.35 + intensity * 0.55}), 0 0 12px rgba(220,0,30,${0.25 + intensity * 0.45})`
           : "none";
       });
     });
