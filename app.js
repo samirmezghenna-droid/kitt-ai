@@ -9,11 +9,17 @@ const messages = $("messages");
 let cfg = {
   endpoint: localStorage.getItem("kitt-endpoint") || "",
   voice: localStorage.getItem("kitt-voice") !== "false",
+  voiceName: localStorage.getItem("kitt-voice-name") || "",
   sarcasm: localStorage.getItem("kitt-sarcasm") !== "false"
 };
 
 $("aiEndpoint").value = cfg.endpoint;
 $("voiceEnabled").checked = cfg.voice;
+populateVoiceChoices();
+$("voiceChoice")?.addEventListener("change", event => {
+  cfg.voiceName = event.target.value;
+  localStorage.setItem("kitt-voice-name", cfg.voiceName);
+});
 $("sarcasmEnabled").checked = cfg.sarcasm;
 
 function add(who, text) {
@@ -31,21 +37,39 @@ function add(who, text) {
 // On déclenche son chargement dès l'ouverture de l'application.
 if (window.speechSynthesis) {
   speechSynthesis.getVoices();
-  speechSynthesis.addEventListener?.("voiceschanged", () => speechSynthesis.getVoices());
+  speechSynthesis.addEventListener?.("voiceschanged", () => {
+    speechSynthesis.getVoices();
+    populateVoiceChoices();
+  });
+  setTimeout(populateVoiceChoices, 250);
+}
+
+function frenchVoices() {
+  return (speechSynthesis?.getVoices() || [])
+    .filter(item => item.lang?.toLowerCase().startsWith("fr"))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+}
+
+function populateVoiceChoices() {
+  const picker = $("voiceChoice");
+  if (!picker || !window.speechSynthesis) return;
+  const voices = frenchVoices();
+  const previous = cfg.voiceName;
+  picker.replaceChildren(new Option("Voix française automatique", ""));
+  voices.forEach(item => picker.add(new Option(item.name + " — " + item.lang, item.name)));
+  if (voices.some(item => item.name === previous)) picker.value = previous;
+  else picker.value = "";
 }
 
 function frenchVoice() {
-  const voices = (speechSynthesis?.getVoices() || [])
-    .filter(item => item.lang?.toLowerCase().startsWith("fr"));
-  // Priorité aux voix françaises masculines disponibles sur l'appareil.
-  // On exclut explicitement Daniel, qui n'est pas la référence française voulue.
-  const preferred = voices.find(item =>
-    /^(?!.*daniel).*(thomas|paul|nicolas|henri|antoine|alexandre)/i.test(item.name)
-  );
-  return preferred ||
-    voices.find(item => /fr[-_]fr/i.test(item.lang)) ||
-    voices[0] ||
-    null;
+  const voices = frenchVoices();
+  if (cfg.voiceName) {
+    const chosen = voices.find(item => item.name === cfg.voiceName);
+    if (chosen) return chosen;
+  }
+  // Choix automatique : voix française disponible, en privilégiant une voix masculine connue.
+  return voices.find(item => /thomas|paul|nicolas|henri|antoine|alexandre|male|homme/i.test(item.name)) ||
+    voices.find(item => /fr[-_]fr/i.test(item.lang)) || voices[0] || null;
 }
 
 let activeSpeech = null;
@@ -350,10 +374,12 @@ $("saveSettings").onclick = () => {
   cfg = {
     endpoint: $("aiEndpoint").value.trim(),
     voice: $("voiceEnabled").checked,
+    voiceName: $("voiceChoice")?.value || "",
     sarcasm: $("sarcasmEnabled").checked
   };
   localStorage.setItem("kitt-endpoint", cfg.endpoint);
   localStorage.setItem("kitt-voice", cfg.voice);
+  localStorage.setItem("kitt-voice-name", cfg.voiceName);
   localStorage.setItem("kitt-sarcasm", cfg.sarcasm);
   $("connectionLabel").textContent = cfg.endpoint ? "IA CONFIGURÉE" : "MODE LOCAL";
 };
