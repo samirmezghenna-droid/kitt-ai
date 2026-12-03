@@ -76,41 +76,42 @@ let activeSpeech = null;
 let meterTimer = null;
 
 function startMeter() {
-  const module = document.querySelector(".scanner-module");
-  if (!module || meterTimer !== null) return;
-  const columns = [...module.querySelectorAll(".scanner-column")];
+  const bar = document.querySelector(".scanner-bar");
+  if (!bar || meterTimer !== null) return;
+  const leds = [...bar.querySelectorAll("i")];
   const startedAt = performance.now();
 
-  // Le modulateur d'origine ne balaie pas une colonne après l'autre :
-  // ses trois barres verticales montent et descendent comme un vumètre.
+  // La barre rouge balaie horizontalement, puis repart dans l'autre sens.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    columns.forEach((column, columnIndex) => {
-      const leds = [...column.children];
-      leds.forEach((led, ledIndex) => {
-        if (!speaking) {
-          led.style.setProperty("--led-level", "0.035");
-          led.style.filter = "brightness(.62)";
-          led.style.boxShadow = "none";
-          return;
-        }
+    const position = ((time * 13) % (2 * (leds.length - 1)));
+    const head = position <= leds.length - 1 ? position : 2 * (leds.length - 1) - position;
 
-        // Trois niveaux indépendants, avec un mouvement irrégulier et fluide.
-        const phase = time * (2.1 + columnIndex * 0.19) + columnIndex * 1.7;
-        const wave = (Math.sin(phase + ledIndex * 0.82) + 1) / 2;
-        const accent = (Math.sin(time * 7.3 + ledIndex * 1.9 + columnIndex) + 1) / 2;
-        const level = Math.max(0.12, Math.min(1, 0.18 + wave * 0.58 + accent * 0.24));
-        led.style.setProperty("--led-level", String(level));
-        led.style.filter = `brightness(${0.8 + level * 0.8})`;
-        led.style.boxShadow = level > 0.62
-          ? "0 0 4px #b9001b, 0 0 9px #8f0016"
-          : "0 0 2px #68000a";
-      });
+    leds.forEach((led, index) => {
+      if (!speaking) {
+        led.classList.remove("meter-on");
+        led.style.opacity = "0.12";
+        led.style.background = "#26050a";
+        led.style.boxShadow = "inset 0 0 2px #100";
+        return;
+      }
+      const distance = Math.abs(index - head);
+      const intensity = Math.max(0, 1 - distance / 4.2);
+      if (intensity > 0.08) {
+        led.classList.add("meter-on");
+        led.style.opacity = String(0.18 + intensity * 0.82);
+        led.style.background = "linear-gradient(180deg,#ff9a9f 0%,#ff182d 48%,#a90017 100%)";
+        led.style.boxShadow = `0 0 ${3 + intensity * 6}px #ff263b,0 0 ${6 + intensity * 12}px #f00025`;
+      } else {
+        led.classList.remove("meter-on");
+        led.style.opacity = "0.18";
+        led.style.background = "#31060b";
+        led.style.boxShadow = "inset 0 0 2px #100";
+      }
     });
-    module.classList.toggle("speaking", Boolean(speaking));
   };
   paint(0);
-  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 55);
+  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 35);
 }
 
 async function speak(text) {
