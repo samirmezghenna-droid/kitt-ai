@@ -1,4 +1,5 @@
 import { localCommand, wazeUrl } from "./core.js";
+import { speakKitt } from "./voice.js";
 
 const $ = id => document.getElementById(id);
 let recognition = null;
@@ -10,15 +11,18 @@ let cfg = {
   endpoint: localStorage.getItem("kitt-endpoint") || "",
   voice: localStorage.getItem("kitt-voice") !== "false",
   voiceName: localStorage.getItem("kitt-voice-name") || "",
+  aiVoice: localStorage.getItem("kitt-ai-voice") === "true",
   sarcasm: localStorage.getItem("kitt-sarcasm") !== "false"
 };
 
 $("aiEndpoint").value = cfg.endpoint;
 $("voiceEnabled").checked = cfg.voice;
+$("aiVoiceEnabled").checked = cfg.aiVoice;
 populateVoiceChoices();
 $("voiceChoice")?.addEventListener("change", event => {
   cfg.voiceName = event.target.value;
   localStorage.setItem("kitt-voice-name", cfg.voiceName);
+  localStorage.setItem("kitt-ai-voice", cfg.aiVoice);
 });
 $("sarcasmEnabled").checked = cfg.sarcasm;
 
@@ -110,7 +114,7 @@ function startMeter() {
   meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 55);
 }
 
-function speak(text) {
+async function speak(text) {
   const scanner = document.querySelector(".voicebox");
   if (!cfg.voice || !window.speechSynthesis) {
     scanner?.classList.remove("speaking");
@@ -118,13 +122,25 @@ function speak(text) {
     return;
   }
 
+  // La voix IA est facultative et passe uniquement par le Worker sécurisé.
+  // En cas d'échec, retour automatique à la voix française de l'iPhone.
+  if (cfg.aiVoice && cfg.endpoint) {
+    scanner?.classList.add("speaking");
+    startMeter();
+    const played = await speakKitt(text, cfg.endpoint, {
+      onStart: () => scanner?.classList.add("speaking"),
+      onEnd: () => scanner?.classList.remove("speaking")
+    });
+    scanner?.classList.remove("speaking");
+    if (played) return;
+    $("voiceStatus").textContent = "VOIX IA INDISPONIBLE — VOIX IPHONE";
+  }
+
   activeSpeech = null;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   activeSpeech = utterance;
   utterance.lang = "fr-FR";
-  // Débit mesuré et hauteur légèrement abaissée : une diction posée,
-  // sans accélération ni effet de voix artificiellement grave.
   utterance.rate = 0.86;
   utterance.pitch = 0.82;
   utterance.volume = 1;
@@ -376,6 +392,7 @@ $("saveSettings").onclick = () => {
     endpoint: $("aiEndpoint").value.trim(),
     voice: $("voiceEnabled").checked,
     voiceName: $("voiceChoice")?.value || "",
+    aiVoice: $("aiVoiceEnabled").checked,
     sarcasm: $("sarcasmEnabled").checked
   };
   localStorage.setItem("kitt-endpoint", cfg.endpoint);
