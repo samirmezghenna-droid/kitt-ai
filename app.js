@@ -22,7 +22,6 @@ populateVoiceChoices();
 $("voiceChoice")?.addEventListener("change", event => {
   cfg.voiceName = event.target.value;
   localStorage.setItem("kitt-voice-name", cfg.voiceName);
-  localStorage.setItem("kitt-ai-voice", cfg.aiVoice);
 });
 $("sarcasmEnabled").checked = cfg.sarcasm;
 
@@ -116,7 +115,7 @@ function startMeter() {
 
 async function speak(text) {
   const scanner = document.querySelector(".voicebox");
-  if (!cfg.voice || !window.speechSynthesis) {
+  if (!cfg.voice) {
     scanner?.classList.remove("speaking");
     activeSpeech = null;
     return;
@@ -136,6 +135,7 @@ async function speak(text) {
     $("voiceStatus").textContent = "VOIX IA INDISPONIBLE — VOIX IPHONE";
   }
 
+  if (!window.speechSynthesis) return;
   activeSpeech = null;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
@@ -398,6 +398,7 @@ $("saveSettings").onclick = () => {
   localStorage.setItem("kitt-endpoint", cfg.endpoint);
   localStorage.setItem("kitt-voice", cfg.voice);
   localStorage.setItem("kitt-voice-name", cfg.voiceName);
+  localStorage.setItem("kitt-ai-voice", cfg.aiVoice);
   localStorage.setItem("kitt-sarcasm", cfg.sarcasm);
   $("connectionLabel").textContent = cfg.endpoint ? "IA CONFIGURÉE" : "MODE LOCAL";
 };
