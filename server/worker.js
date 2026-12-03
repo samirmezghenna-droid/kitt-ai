@@ -5,7 +5,7 @@ if(!env.OPENAI_API_KEY)return new Response("Missing API key",{status:503,headers
 try{
 const sdp=await req.text();
 if(!sdp||sdp.length>200000)return new Response("Invalid SDP",{status:400,headers:h});
-const session={type:"realtime",model:env.VOICE_MODEL||"gpt-realtime-2.1-mini",output_modalities:["audio"],instructions:"Speak only in French. Use an original adult masculine voice: low register, calm, controlled, measured pace, precise articulation, restrained dry wit and a subtle synthetic/metallic character. Do not imitate or claim to be any real actor or existing character. Read the supplied text faithfully; do not add commentary.",audio:{output:{voice:env.VOICE_NAME||"onyx",speed:0.92}}};
+const session={type:"realtime",model:env.VOICE_MODEL||"gpt-realtime-2.1-mini",output_modalities:["audio"],instructions:"Speak only in French. Use an original adult masculine voice: low register, calm, controlled, measured pace, precise articulation, restrained dry wit and a subtle synthetic/metallic character. Do not imitate or claim to be any real actor or existing character. Read the supplied text faithfully; do not add commentary.",audio:{output:{voice:env.VOICE_NAME||"cedar",speed:0.92}}};
 const form=new FormData();
 form.set("sdp",sdp);
 form.set("session",new Blob([JSON.stringify(session)],{type:"application/json"}),"session.json");
