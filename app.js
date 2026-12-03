@@ -81,15 +81,17 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Centre: all seven LEDs fully lit. Sides: brightness fades symmetrically from the middle.
+  // Le balayage se déplace verticalement pendant toute la réponse vocale.
   const paint = (time) => {
-    const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    const pulse = 0.88 + 0.12 * Math.sin(time * 7.2);
+    const box = document.querySelector(".voicebox");
+    const speaking = Boolean(box?.classList.contains("speaking") || window.speechSynthesis?.speaking);
+    const cycle = (Math.sin(time * 5.2 - Math.PI / 2) + 1) / 2;
+    const position = cycle * 6;
     columns.forEach((column) => {
       const leds = [...column.querySelectorAll("i")];
       const isCenter = column.classList.contains("scanner-center-column");
       const middle = (leds.length - 1) / 2;
-      leds.forEach((led, ledIndex) => {
+      leds.forEach((led, index) => {
         if (!speaking) {
           led.classList.remove("meter-on");
           led.style.opacity = "0.12";
@@ -97,18 +99,22 @@ function startMeter() {
           led.style.boxShadow = "none";
           return;
         }
-        const distance = Math.abs(ledIndex - middle);
-        const sideBrightness = Math.max(0.18, 1 - distance * 0.25);
-        const brightness = isCenter ? 1 : sideBrightness;
-        led.classList.add("meter-on");
-        led.style.opacity = isCenter ? "1" : String(0.22 + 0.68 * brightness * pulse);
-        led.style.filter = `brightness(${isCenter ? 1.55 : 0.8 + brightness * 0.65})`;
-        led.style.boxShadow = `0 0 ${isCenter ? 7 : 3 + brightness * 4}px rgba(255,20,45,${0.3 + brightness * 0.6}), 0 0 12px rgba(220,0,30,${0.2 + brightness * 0.5})`;
+        const distanceFromSweep = Math.abs(index - position);
+        const sweep = Math.max(0, 1 - distanceFromSweep / 2.15);
+        const outwardFade = Math.max(0.28, 1 - Math.abs(index - middle) * 0.12);
+        const strength = isCenter ? sweep : sweep * outwardFade * 0.68;
+        const lit = strength > 0.04;
+        led.classList.toggle("meter-on", lit);
+        led.style.opacity = String(0.12 + strength * (isCenter ? 0.88 : 0.72));
+        led.style.filter = `brightness(${0.72 + strength * (isCenter ? 1.65 : 1.1)})`;
+        led.style.boxShadow = strength > 0.08
+          ? `0 0 ${3 + strength * 8}px rgba(255,25,48,${0.25 + strength * 0.7}), 0 0 13px rgba(220,0,30,${strength * 0.55})`
+          : "none";
       });
     });
   };
   paint(0);
-  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 55);
+  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 45);
 }
 async function speak(text) {
   const scanner = document.querySelector(".voicebox");
