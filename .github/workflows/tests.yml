@@ -13,5 +13,6 @@ jobs:
           node-version: 20
       - run: npm test
       - run: node --check app.js
+      - run: node --check voice.js
       - run: node --check core.js
       - run: node --check server/worker.js
