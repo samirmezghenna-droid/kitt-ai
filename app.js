@@ -42,56 +42,50 @@ let activeSpeech = null;
 let meterTimer = null;
 
 function stopMeter() {
-  if (meterTimer !== null) {
-    clearInterval(meterTimer);
-    meterTimer = null;
-  }
-  document.querySelectorAll(".voice-column i").forEach(segment => {
-    segment.classList.remove("meter-on");
-    segment.style.removeProperty("opacity");
-    segment.style.removeProperty("background");
-    segment.style.removeProperty("box-shadow");
-  });
+  // The original-style scanner keeps sweeping while KITT is idle.
+  // Speech state only changes its intensity; it does not stop the movement.
+  document.querySelector(".voicebox")?.classList.remove("speaking");
 }
 
 function startMeter() {
-  stopMeter();
   const columns = [...document.querySelectorAll(".voice-column")];
-  if (columns.length !== 3) return;
+  if (columns.length !== 3 || meterTimer !== null) return;
 
-  // Three coordinated vertical light sweeps, with a bright head and a soft red trail.
+  // Keep the three vertical LED banks in phase. The moving bright head
+  // reverses at each end and leaves a fading incandescent-style tail.
   const startedAt = performance.now();
-  const phases = [0, 0.58, 1.16];
-  const paint = (time) => columns.forEach((column, colIndex) => {
-    const segments = [...column.querySelectorAll("i")];
-    const travel = (Math.sin(time * 2.7 + phases[colIndex]) + 1) / 2;
-    const head = travel * (segments.length - 1);
-    segments.forEach((segment, index) => {
-      const distance = Math.abs(index - head);
-      const intensity = Math.max(0, 1 - distance / 3.2);
-      const lit = intensity > 0.08;
-      segment.classList.toggle("meter-on", lit);
-      if (lit) {
-        const opacity = 0.18 + intensity * 0.82;
-        const glow = Math.round(3 + intensity * 13);
+  const paint = (time) => {
+    const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
+    const speed = speaking ? 2.45 : 1.65;
+    const travel = (Math.sin(time * speed - Math.PI / 2) + 1) / 2;
+    columns.forEach((column, colIndex) => {
+      const segments = [...column.querySelectorAll("i")];
+      const head = travel * (segments.length - 1);
+      segments.forEach((segment, index) => {
+        const distance = Math.abs(index - head);
+        const intensity = Math.max(0, 1 - distance / 3.4);
+        const glow = Math.round(2 + intensity * (speaking ? 16 : 7));
+        const opacity = (speaking ? 0.10 : 0.055) + intensity * (speaking ? 0.90 : 0.48);
+        segment.classList.toggle("meter-on", intensity > 0.08);
         segment.style.setProperty("opacity", String(opacity), "important");
-        segment.style.setProperty("background", intensity > 0.72
-          ? "linear-gradient(180deg,#fff0f0 0%,#ff4a58 35%,#e00019 100%)"
-          : "linear-gradient(180deg,#ff394b 0%,#d00019 55%,#78000d 100%)", "important");
-        segment.style.setProperty("box-shadow", `0 0 ${glow}px #ff1028,0 0 ${glow * 1.7}px #e0001c99,inset 0 0 2px #ffd0d0`, "important");
-      } else {
-        segment.style.setProperty("opacity", "0.12", "important");
-        segment.style.setProperty("background", "#65070d", "important");
-        segment.style.setProperty("box-shadow", "inset 0 0 2px #230000", "important");
-      }
+        segment.style.setProperty("background", intensity > 0.78
+          ? "linear-gradient(180deg,#fff1f1 0%,#ff4a58 38%,#e00019 100%)"
+          : intensity > 0.08
+            ? "linear-gradient(180deg,#ff394b 0%,#d00019 55%,#78000d 100%)"
+            : "#3c050a", "important");
+        segment.style.setProperty("box-shadow", intensity > 0.08
+          ? `0 0 ${glow}px #ff1028,0 0 ${glow * 1.6}px #e0001c88,inset 0 0 2px #ffd0d0`
+          : "inset 0 0 2px #230000", "important");
+      });
     });
-  });
+  };
 
   paint(0);
-  meterTimer = setInterval(() => {
-    paint((performance.now() - startedAt) / 1000);
-  }, 45);
+  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 40);
 }
+
+startMeter();
+
 function speak(text) {
   const scanner = document.querySelector(".voicebox");
   if (!cfg.voice || !window.speechSynthesis) {
@@ -101,7 +95,6 @@ function speak(text) {
   }
   // Ignore end/error events from an older utterance cancelled by a new reply.
   activeSpeech = null;
-  stopMeter();
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   activeSpeech = utterance;
@@ -126,7 +119,6 @@ function speak(text) {
     if (activeSpeech !== utterance) return;
     activeSpeech = null;
     scanner?.classList.remove("speaking");
-    stopMeter();
   };
   utterance.onend = finish;
   utterance.onerror = finish;
