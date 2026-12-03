@@ -48,40 +48,33 @@ function stopMeter() {
 function startMeter() {
   const module = document.querySelector(".scanner-module");
   if (!module || meterTimer !== null) return;
-  const leftLeds = [...module.querySelectorAll(".scanner-left i")];
-  const rightLeds = [...module.querySelectorAll(".scanner-right i")];
-  const core = module.querySelector(".scanner-core");
+  const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Trois faisceaux horizontaux, allumés en miroir, qui descendent
-  // puis remontent comme un balayage de voicebox. Le rythme accélère
-  // lorsque KITT parle; au repos le mouvement reste discret.
+  // Balayage horizontal des trois colonnes, avec une traînée lumineuse
+  // discrète au repos et plus vive pendant la réponse vocale.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    const stepDuration = speaking ? 0.24 : 0.58;
-    const phase = ((time / stepDuration) % 4);
-    const step = phase < 2 ? Math.floor(phase) : 2 - Math.floor(phase - 2);
-    const fraction = phase - Math.floor(phase);
-    const pulse = (Math.sin(time * (speaking ? 5.2 : 2.0)) + 1) / 2;
+    const duration = speaking ? 0.62 : 1.35;
+    const phase = (time / duration) % 4;
+    const active = phase < 2 ? Math.floor(phase) : 2 - Math.floor(phase - 2);
+    const pulse = (Math.sin(time * (speaking ? 7 : 2.4)) + 1) / 2;
 
-    if (core) {
-      const glow = speaking ? 0.88 + pulse * 0.12 : 0.48 + pulse * 0.10;
-      core.style.setProperty("--core-glow", String(glow));
-    }
-
-    [leftLeds, rightLeds].forEach(side => {
-      side.forEach((led, index) => {
-        const distance = Math.abs(index - step);
-        const level = distance === 0 ? (speaking ? 1 : 0.82)
-          : distance === 1 ? (speaking ? 0.48 : 0.28) : 0.12;
+    columns.forEach((column, columnIndex) => {
+      const distance = Math.abs(columnIndex - active);
+      const base = distance === 0 ? 0.95 : distance === 1 ? 0.38 : 0.18;
+      [...column.children].forEach((led, ledIndex) => {
+        const verticalPulse = 0.82 + 0.18 * Math.sin(time * 3.1 + ledIndex * 0.7);
+        const level = Math.min(1, base * verticalPulse * (speaking ? 1 : 0.72));
         led.style.setProperty("--led-level", String(level));
-        led.style.filter = distance === 0 ? "brightness(1.7)" : "brightness(1)";
+        led.style.filter = distance === 0 ? `brightness(${speaking ? 1.65 : 1.25})` : "brightness(1)";
         led.style.boxShadow = distance === 0
-          ? "0 0 8px #ff263b, 0 0 17px #e00020"
+          ? "0 0 7px #ff263b, 0 0 15px #e00020"
           : "0 0 4px #a00018";
       });
     });
     module.classList.toggle("speaking", Boolean(speaking));
+    module.style.setProperty("--module-pulse", String(speaking ? 0.9 + pulse * 0.1 : 0.55 + pulse * 0.08));
   };
   paint(0);
   meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 45);
