@@ -59,19 +59,26 @@ function startMeter() {
   const columns = [...document.querySelectorAll(".voice-column")];
   if (columns.length !== 3) return;
 
-  // A single smooth envelope drives all three columns so their movement
-  // feels like one instrument, with a slightly stronger centre column.
+  // Three coordinated vertical light sweeps, with a bright head and a soft red trail.
   const startedAt = performance.now();
-  const levels = [5, 8, 5];
-  const paint = () => columns.forEach((column, colIndex) => {
+  const phases = [0, 0.58, 1.16];
+  const paint = (time) => columns.forEach((column, colIndex) => {
     const segments = [...column.querySelectorAll("i")];
+    const travel = (Math.sin(time * 2.7 + phases[colIndex]) + 1) / 2;
+    const head = travel * (segments.length - 1);
     segments.forEach((segment, index) => {
-      const lit = index < levels[colIndex];
+      const distance = Math.abs(index - head);
+      const intensity = Math.max(0, 1 - distance / 3.2);
+      const lit = intensity > 0.08;
       segment.classList.toggle("meter-on", lit);
       if (lit) {
-        segment.style.setProperty("opacity", "1", "important");
-        segment.style.setProperty("background", "linear-gradient(180deg,#ff8585 0%,#ff1828 42%,#b00010 100%)", "important");
-        segment.style.setProperty("box-shadow", "0 0 7px #f21b2b,0 0 14px #df071b88,inset 0 0 2px #ffd0d0", "important");
+        const opacity = 0.18 + intensity * 0.82;
+        const glow = Math.round(3 + intensity * 13);
+        segment.style.setProperty("opacity", String(opacity), "important");
+        segment.style.setProperty("background", intensity > 0.72
+          ? "linear-gradient(180deg,#fff0f0 0%,#ff4a58 35%,#e00019 100%)"
+          : "linear-gradient(180deg,#ff394b 0%,#d00019 55%,#78000d 100%)", "important");
+        segment.style.setProperty("box-shadow", `0 0 ${glow}px #ff1028,0 0 ${glow * 1.7}px #e0001c99,inset 0 0 2px #ffd0d0`, "important");
       } else {
         segment.style.setProperty("opacity", "0.12", "important");
         segment.style.setProperty("background", "#65070d", "important");
@@ -80,22 +87,11 @@ function startMeter() {
     });
   });
 
-  paint();
+  paint(0);
   meterTimer = setInterval(() => {
-    const t = (performance.now() - startedAt) / 1000;
-    const shared = Math.sin(t * 2.45) * 2.7 + Math.sin(t * 4.1) * 1.25;
-    const phases = [0.0, 0.38, 0.76];
-    const offsets = [-0.8, 1.25, -0.5];
-    for (let i = 0; i < 3; i++) {
-      const wave = shared + Math.sin(t * 1.65 + phases[i]) * 1.15 + offsets[i];
-      const target = Math.max(1, Math.min(13, Math.round(6.2 + wave)));
-      levels[i] += (target - levels[i]) * 0.42;
-      levels[i] = Math.round(levels[i]);
-    }
-    paint();
-  }, 85);
+    paint((performance.now() - startedAt) / 1000);
+  }, 45);
 }
-
 function speak(text) {
   const scanner = document.querySelector(".voicebox");
   if (!cfg.voice || !window.speechSynthesis) {
