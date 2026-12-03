@@ -88,8 +88,11 @@ function startMeter() {
     columns.forEach((column, columnIndex) => {
       const leds = [...column.querySelectorAll("i")];
       const phase = time * 7.2 + columnIndex * 1.15;
+      const isCenter = column.classList.contains("scanner-center-column");
+      const wave = Math.abs(Math.sin(phase)) * (0.78 + 0.22 * Math.sin(phase * 0.37 + columnIndex));
+      // The center column carries the main sweep; side columns stay shorter.
       const level = speaking
-        ? 0.22 + 0.78 * Math.abs(Math.sin(phase)) * (0.78 + 0.22 * Math.sin(phase * 0.37 + columnIndex))
+        ? (isCenter ? 0.28 + 0.72 * wave : 0.08 + 0.38 * wave)
         : 0;
       leds.forEach((led, ledIndex) => {
         const fromBottom = leds.length - 1 - ledIndex;
