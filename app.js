@@ -1,5 +1,4 @@
 import { localCommand, wazeUrl } from "./core.js";
-import { speakKitt } from "./voice.js";
 
 const $ = id => document.getElementById(id);
 let recognition = null;
@@ -11,13 +10,11 @@ let cfg = {
   endpoint: localStorage.getItem("kitt-endpoint") || "",
   voice: localStorage.getItem("kitt-voice") !== "false",
   voiceName: localStorage.getItem("kitt-voice-name") || "",
-  aiVoice: localStorage.getItem("kitt-ai-voice") === "true",
   sarcasm: localStorage.getItem("kitt-sarcasm") !== "false"
 };
 
 $("aiEndpoint").value = cfg.endpoint;
 $("voiceEnabled").checked = cfg.voice;
-$("aiVoiceEnabled").checked = cfg.aiVoice;
 populateVoiceChoices();
 $("voiceChoice")?.addEventListener("change", event => {
   cfg.voiceName = event.target.value;
@@ -121,28 +118,14 @@ async function speak(text) {
     return;
   }
 
-  // La voix IA est facultative et passe uniquement par le Worker sécurisé.
-  // En cas d'échec, retour automatique à la voix française de l'iPhone.
-  if (cfg.aiVoice && cfg.endpoint) {
-    scanner?.classList.add("speaking");
-    startMeter();
-    const played = await speakKitt(text, cfg.endpoint, {
-      onStart: () => scanner?.classList.add("speaking"),
-      onEnd: () => scanner?.classList.remove("speaking")
-    });
-    scanner?.classList.remove("speaking");
-    if (played) return;
-    $("voiceStatus").textContent = "VOIX IA INDISPONIBLE — VOIX IPHONE";
-  }
-
   if (!window.speechSynthesis) return;
   activeSpeech = null;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   activeSpeech = utterance;
   utterance.lang = "fr-FR";
-  utterance.rate = 0.86;
-  utterance.pitch = 0.82;
+  utterance.rate = 0.90;
+  utterance.pitch = 0.74;
   utterance.volume = 1;
 
   const voice = frenchVoice();
@@ -306,8 +289,8 @@ function startMic(Recognition) {
       cue.voice = voice;
       cue.lang = voice.lang;
     }
-    cue.rate = 0.92;
-    cue.pitch = 0.82;
+    cue.rate = 0.94;
+    cue.pitch = 0.78;
     cue.onend = () => {
       if (!recognition) beginRecognition(Recognition);
     };
@@ -392,13 +375,11 @@ $("saveSettings").onclick = () => {
     endpoint: $("aiEndpoint").value.trim(),
     voice: $("voiceEnabled").checked,
     voiceName: $("voiceChoice")?.value || "",
-    aiVoice: $("aiVoiceEnabled").checked,
     sarcasm: $("sarcasmEnabled").checked
   };
   localStorage.setItem("kitt-endpoint", cfg.endpoint);
   localStorage.setItem("kitt-voice", cfg.voice);
   localStorage.setItem("kitt-voice-name", cfg.voiceName);
-  localStorage.setItem("kitt-ai-voice", cfg.aiVoice);
   localStorage.setItem("kitt-sarcasm", cfg.sarcasm);
   $("connectionLabel").textContent = cfg.endpoint ? "IA CONFIGURÉE" : "MODE LOCAL";
 };
