@@ -10,12 +10,13 @@ Prototype PWA mobile de KITT AI, assistant inspiré du tableau de bord noir et r
 - Dictée via Web Speech Recognition si le navigateur l'expose.
 - Mot-clé « Bonjour KITT » au premier plan après activation explicite et permission micro, uniquement si l'API est disponible.
 - Connexion IA facultative par proxy Cloudflare Worker ; la clé API reste côté serveur.
+- Voix IA masculine française facultative via Realtime WebRTC, avec repli automatique sur la voix iPhone.
 - Manifeste PWA et cache hors ligne de l'interface.
 
 ## Limites
 - Aucune écoute permanente en arrière-plan : iOS peut suspendre Safari lorsque l'app passe en arrière-plan.
 - La reconnaissance vocale dépend du navigateur et de la version iOS. Sinon, utilisez la saisie ou la dictée iOS du clavier.
-- La voix dépend des voix françaises installées. Le pitch/rate ne sont pas un traitement audio temps réel.
+- Sans option « Voix IA KITT », la voix dépend des voix françaises installées sur l’iPhone. La voix IA nécessite Internet et entraîne une consommation facturée par l’API ; elle ne clone pas la voix d’un acteur.
 - L'IA n'est pas connectée par défaut : sans Worker, seules les commandes locales fonctionnent.
 - Waze est ouvert via son lien universel ; l'application Waze doit être installée pour basculer dans celle-ci.
 - CarPlay n'est pas implémenté. Une PWA ne peut pas se déclarer application CarPlay.
