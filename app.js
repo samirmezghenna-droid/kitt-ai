@@ -132,8 +132,8 @@ async function speak(text) {
   const utterance = new SpeechSynthesisUtterance(text);
   activeSpeech = utterance;
   utterance.lang = "fr-FR";
-  utterance.rate = 0.90;
-  utterance.pitch = 0.74;
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
   utterance.volume = 1;
 
   const voice = frenchVoice();
