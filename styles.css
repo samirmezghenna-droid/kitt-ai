@@ -368,3 +368,37 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   .voice-display .scanner-column{height:92px!important}
   .voice-display .scanner-center-column{height:120px!important}
 }
+
+
+/* Extra-large KITT voice modulator for the iPhone display */
+.voicebox{
+  height:clamp(215px,32vh,290px)!important;
+}
+.voice-display .scanner-module{
+  gap:clamp(10px,2.8vw,17px)!important;
+}
+.voice-display .scanner-column{
+  width:clamp(27px,7vw,36px)!important;
+  height:clamp(145px,21vh,168px)!important;
+}
+.voice-display .scanner-center-column{
+  width:clamp(31px,7.8vw,42px)!important;
+  height:clamp(178px,26vh,205px)!important;
+}
+@media(max-width:520px){
+  .voicebox{height:clamp(210px,31vh,275px)!important}
+  .voice-display .scanner-module{gap:clamp(9px,2.7vw,15px)!important}
+  .voice-display .scanner-column{
+    width:clamp(26px,7.2vw,34px)!important;
+    height:clamp(138px,21vh,160px)!important;
+  }
+  .voice-display .scanner-center-column{
+    width:clamp(30px,8vw,39px)!important;
+    height:clamp(170px,25vh,195px)!important;
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  .voicebox{height:165px!important;min-height:160px!important}
+  .voice-display .scanner-column{height:105px!important}
+  .voice-display .scanner-center-column{height:135px!important}
+}
