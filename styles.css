@@ -474,3 +474,84 @@ dialog select{padding:10px;background:#080808;color:#fff;border:1px solid #555;b
 @media(display-mode:standalone) and (max-width:900px){
  .voicebox{height:clamp(90px,15vh,126px)!important;min-height:90px!important}
 }
+
+
+/* KITT voicebox: three vertical LED columns, center taller. */
+.voicebox{
+  width:100%!important;
+  height:clamp(150px,23vh,195px)!important;
+  min-height:145px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.voice-display{
+  width:100%!important;
+  height:100%!important;
+  min-height:145px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+  background:transparent!important;
+}
+.voice-display .scanner-module{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(16px,5vw,25px)!important;
+  width:max-content!important;
+  height:100%!important;
+  margin:0 auto!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.voice-display .scanner-column{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:space-between!important;
+  flex:0 0 auto!important;
+  width:clamp(15px,4.2vw,19px)!important;
+  height:clamp(88px,14vh,108px)!important;
+  gap:clamp(4px,.7vh,6px)!important;
+}
+.voice-display .scanner-center-column{
+  width:clamp(17px,4.6vw,21px)!important;
+  height:clamp(128px,19vh,150px)!important;
+}
+.voice-display .scanner-column i{
+  display:block!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  width:100%!important;
+  border-radius:1px!important;
+  background:linear-gradient(90deg,#4b0008 0%,#9b0015 38%,#c9001d 56%,#510009 100%)!important;
+  opacity:.07!important;
+  filter:brightness(.58)!important;
+  box-shadow:none!important;
+  transition:opacity .08s linear,filter .08s linear,box-shadow .08s linear!important;
+}
+.voice-display .scanner-column i.meter-on{
+  background:linear-gradient(90deg,#68000c 0%,#ff263d 45%,#a90018 100%)!important;
+}
+@media(max-width:520px){
+  .voicebox{height:clamp(145px,22vh,180px)!important;min-height:140px!important}
+  .voice-display .scanner-module{gap:clamp(15px,5vw,22px)!important}
+  .voice-display .scanner-side-column{height:clamp(86px,14vh,100px)!important;width:clamp(14px,4vw,17px)!important}
+  .voice-display .scanner-center-column{height:clamp(120px,18vh,138px)!important;width:clamp(16px,4.5vw,19px)!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .voicebox{height:124px!important;min-height:120px!important}
+  .voice-display .scanner-side-column{height:84px!important}
+  .voice-display .scanner-center-column{height:116px!important}
+}
