@@ -22,7 +22,6 @@
     <div class="control-key red">P1</div>
     <div class="control-key red">P2</div>
   </aside>
-
   <section class="center-console">
     <div class="upper-status"><span>KNIGHT INDUSTRIES</span><span id="clock">00:00</span></div>
     <div class="modulator-wrap">
@@ -33,13 +32,9 @@
       <div class="modulator-caption" id="greeting">BONJOUR. JE SUIS KITT.</div>
       <p id="subline">En attente de vos instructions, Samir.</p>
     </div>
-
     <div class="drive-modes" aria-label="Modes affichés du tableau de bord">
-      <div class="mode-key mode-dark">AUTO<br>CRUISE</div>
-      <div class="mode-key mode-active">NORMAL<br>CRUISE</div>
-      <div class="mode-key mode-dark">PURSUIT</div>
+      <div class="mode-key mode-dark">AUTO<br>CRUISE</div><div class="mode-key mode-active">NORMAL<br>CRUISE</div><div class="mode-key mode-dark">PURSUIT</div>
     </div>
-
     <div class="talk-area">
       <button id="talkButton" class="talk-button"><span>ACTIVER LA PAROLE</span><small>PARLER À KITT</small></button>
       <button id="wakeButton" class="wake-button">ACTIVER « BONJOUR KITT »</button>
@@ -47,17 +42,11 @@
     <button id="systemCheck" class="system-check">SYSTEM CHECK <span>⊙</span></button>
     <div class="system-meta"><span id="connectionLabel">MODE LOCAL</span><span id="voiceStatus">MICRO INACTIF</span></div>
   </section>
-
   <aside class="control-bank control-bank-right" aria-label="Commandes auxiliaires droite">
-    <div class="bank-cap">SYSTÈMES</div>
-    <div class="control-key amber">S1</div>
-    <div class="control-key amber">S2</div>
-    <div class="control-key red">P3</div>
-    <div class="control-key red">P4</div>
+    <div class="bank-cap">SYSTÈMES</div><div class="control-key amber">S1</div><div class="control-key amber">S2</div><div class="control-key red">P3</div><div class="control-key red">P4</div>
     <div class="right-status"><span class="status-dot"></span><span>72</span><small>LINK</small></div>
   </aside>
 </section>
-
 <section class="legacy-controls" aria-label="Commandes complémentaires">
   <div class="heading">JOURNAL DE BORD <span>TRANSMISSION</span></div>
   <div id="messages" aria-live="polite"><article><b>KITT</b><p>Mes circuits sont opérationnels. Que puis-je faire pour vous ?</p></article></div>
@@ -67,6 +56,6 @@
 </section>
 </main>
 <dialog id="settingsDialog"><form method="dialog"><div class="heading">RÉGLAGES SYSTÈME <button>×</button></div><label>URL du service IA (Worker sécurisé)<input id="aiEndpoint" type="url" placeholder="https://mon-worker.example.workers.dev/chat"></label><p class="hint">Laissez vide pour les commandes locales. Ne placez jamais une clé API ici.</p><label><input id="voiceEnabled" type="checkbox" checked> Réponses vocales</label><label><input id="sarcasmEnabled" type="checkbox" checked> Humour sarcastique</label><button id="saveSettings" value="save">ENREGISTRER</button></form></dialog>
-<script type="module" src="./app.js?v=50"></script>
+<script type="module" src="./app.js?v=51"></script>
 </body>
 </html>
