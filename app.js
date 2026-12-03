@@ -85,18 +85,18 @@ function startMeter() {
   // une impulsion lumineuse parcourt les trois colonnes.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    const phase = (time / 0.58) % 4;
+    const phase = (time / 0.72) % 4;
     const active = phase < 2 ? Math.floor(phase) : 2 - Math.floor(phase - 2);
     columns.forEach((column, columnIndex) => {
       const distance = Math.abs(columnIndex - active);
-      const base = distance === 0 ? 0.92 : distance === 1 ? 0.24 : 0.07;
+      const base = distance === 0 ? 1 : distance === 1 ? 0.28 : 0.075;
       [...column.children].forEach((led) => {
         if (!speaking) {
-          led.style.setProperty("--led-level", "0.035");
+          led.style.setProperty("--led-level", "0.075");
           led.style.filter = "brightness(.75)";
           led.style.boxShadow = "none";
         } else {
-          led.style.setProperty("--led-level", String(base));
+          const ledIndex = [...column.children].indexOf(led);\n        const ledWave = 0.78 + 0.22 * Math.sin((time * 5.2) - ledIndex * 0.7);\n        led.style.setProperty("--led-level", String(base * ledWave));
           led.style.filter = distance === 0 ? "brightness(1.35)" : "brightness(1)";
           led.style.boxShadow = distance === 0
             ? "0 0 4px #b9001b, 0 0 9px #8f0016"
