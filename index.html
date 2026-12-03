@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/kitt-icon.svg">
-<link rel="stylesheet" href="./styles.css?v=49">
+<link rel="stylesheet" href="./styles.css?v=50">
 <title>KITT — Knight Industries Two Thousand</title>
 </head>
 <body>
@@ -28,7 +28,7 @@
     <div class="modulator-wrap">
       <div class="modulator-title">K.I.T.T. <span>VOICE SYNTHESIZER</span></div>
       <div class="voicebox" aria-label="Modulateur vocal KITT">
-        <div class="voice-display" aria-label="Modulateur vocal KITT à trois colonnes lumineuses rouges"><div class="scanner-module"><div class="scanner-column"><i></i><i></i><i></i><i></i><i></i></div><div class="scanner-column"><i></i><i></i><i></i><i></i><i></i></div><div class="scanner-column"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="voice-display" aria-label="Modulateur vocal KITT à trois colonnes lumineuses rouges"><div class="scanner-module"><div class="scanner-column scanner-side-column"><i></i><i></i><i></i><i></i><i></i></div><div class="scanner-column scanner-center-column"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="scanner-column scanner-side-column"><i></i><i></i><i></i><i></i><i></i></div></div></div>
       </div>
       <div class="modulator-caption" id="greeting">BONJOUR. JE SUIS KITT.</div>
       <p id="subline">En attente de vos instructions, Samir.</p>
@@ -67,6 +67,6 @@
 </section>
 </main>
 <dialog id="settingsDialog"><form method="dialog"><div class="heading">RÉGLAGES SYSTÈME <button>×</button></div><label>URL du service IA (Worker sécurisé)<input id="aiEndpoint" type="url" placeholder="https://mon-worker.example.workers.dev/chat"></label><p class="hint">Laissez vide pour les commandes locales. Ne placez jamais une clé API ici.</p><label><input id="voiceEnabled" type="checkbox" checked> Réponses vocales</label><label><input id="sarcasmEnabled" type="checkbox" checked> Humour sarcastique</label><button id="saveSettings" value="save">ENREGISTRER</button></form></dialog>
-<script type="module" src="./app.js?v=49"></script>
+<script type="module" src="./app.js?v=50"></script>
 </body>
 </html>
