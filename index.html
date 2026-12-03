@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/kitt-icon.svg">
-<link rel="stylesheet" href="./styles.css?v=50">
+<link rel="stylesheet" href="./styles.css?v=51">
 <title>KITT — Knight Industries Two Thousand</title>
 </head>
 <body>
@@ -39,7 +39,10 @@
       <button id="talkButton" class="talk-button"><span>ACTIVER LA PAROLE</span><small>PARLER À KITT</small></button>
       <button id="wakeButton" class="wake-button">ACTIVER « BONJOUR KITT »</button>
     </div>
-    <button id="systemCheck" class="system-check">SYSTEM CHECK <span>⊙</span></button>
+    <div class="utility-actions">
+      <button id="systemCheck" class="system-check">SYSTEM CHECK <span>⊙</span></button>
+      <button id="voiceSettingsButton" class="voice-settings-button">RÉGLAGE VOIX</button>
+    </div>
     <div class="system-meta"><span id="connectionLabel">MODE LOCAL</span><span id="voiceStatus">MICRO INACTIF</span></div>
   </section>
   <aside class="control-bank control-bank-right" aria-label="Commandes auxiliaires droite">
@@ -55,7 +58,9 @@
   <button id="settingsButton">RÉGLAGES</button>
 </section>
 </main>
-<dialog id="settingsDialog"><form method="dialog"><div class="heading">RÉGLAGES SYSTÈME <button>×</button></div><label>URL du service IA (Worker sécurisé)<input id="aiEndpoint" type="url" placeholder="https://mon-worker.example.workers.dev/chat"></label><p class="hint">Laissez vide pour les commandes locales. Ne placez jamais une clé API ici.</p><label><input id="voiceEnabled" type="checkbox" checked> Réponses vocales</label><label><input id="sarcasmEnabled" type="checkbox" checked> Humour sarcastique</label><button id="saveSettings" value="save">ENREGISTRER</button></form></dialog>
-<script type="module" src="./app.js?v=51"></script>
+<dialog id="settingsDialog"><form method="dialog"><div class="heading">RÉGLAGES SYSTÈME <button>×</button></div><label>URL du service IA (Worker sécurisé)<input id="aiEndpoint" type="url" placeholder="https://mon-worker.example.workers.dev/chat"></label><p class="hint">Laissez vide pour les commandes locales. Ne placez jamais une clé API ici.</p><label>Voix française de KITT<select id="voiceChoice"><option value="">Voix française automatique</option></select></label>
+<p class="hint">Les voix proposées sont celles installées et disponibles sur cet iPhone. La liste peut apparaître après quelques instants.</p>
+<label><input id="voiceEnabled" type="checkbox" checked> Réponses vocales</label><label><input id="sarcasmEnabled" type="checkbox" checked> Humour sarcastique</label><button id="saveSettings" value="save">ENREGISTRER</button></form></dialog>
+<script type="module" src="./app.js?v=52"></script>
 </body>
 </html>
