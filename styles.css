@@ -191,3 +191,31 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   .talk-area{flex-direction:row;justify-content:center}
   .talk-button{width:50%}
 }
+
+
+/* Align left and right control keys on identical vertical slots */
+.control-bank{
+  position:relative;
+  display:grid;
+  grid-template-rows:repeat(5,minmax(0,1fr));
+  justify-items:center;
+  align-items:center;
+  justify-content:stretch;
+  align-content:stretch;
+}
+.control-bank .bank-cap{grid-row:1;align-self:center}
+.control-bank .control-key{align-self:center;justify-self:center}
+.control-bank-left .control-key:nth-child(2),
+.control-bank-right .control-key:nth-child(2){grid-row:2}
+.control-bank-left .control-key:nth-child(3),
+.control-bank-right .control-key:nth-child(3){grid-row:3}
+.control-bank-left .control-key:nth-child(4),
+.control-bank-right .control-key:nth-child(4){grid-row:4}
+.control-bank-left .control-key:nth-child(5),
+.control-bank-right .control-key:nth-child(5){grid-row:5}
+.control-bank-right .right-status{
+  position:absolute;
+  right:0;
+  bottom:4%;
+  left:0;
+}
