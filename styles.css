@@ -474,3 +474,91 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
  .voice-display .scanner-column{min-height:150px!important}
  .voice-display .scanner-column i{min-height:13px!important}
 }
+
+
+/* CLEAN REBUILD — KITT reference 4: three independent vertical LED stacks */
+.voicebox{
+  height:clamp(170px,27vh,230px)!important;
+  min-height:170px!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.voice-display{
+  width:100%!important;
+  height:100%!important;
+  min-height:170px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  padding:0!important;
+  background:transparent!important;
+}
+.voice-display .scanner-module{
+  all:unset!important;
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:repeat(3,24px)!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  column-gap:clamp(12px,4vw,20px)!important;
+  width:auto!important;
+  max-width:none!important;
+  height:150px!important;
+  min-height:150px!important;
+  padding:0!important;
+  margin:0 auto!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.voice-display .scanner-column{
+  all:unset!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:space-between!important;
+  width:24px!important;
+  height:150px!important;
+  min-height:150px!important;
+  gap:7px!important;
+}
+.voice-display .scanner-column i{
+  all:unset!important;
+  box-sizing:border-box!important;
+  display:block!important;
+  flex:1 1 0!important;
+  width:24px!important;
+  min-height:14px!important;
+  border-radius:2px!important;
+  background:linear-gradient(90deg,#a90016 0%,#ff263b 48%,#c9001c 100%)!important;
+  opacity:var(--led-level,.38)!important;
+  filter:brightness(1.05)!important;
+  box-shadow:0 0 5px #d00020,0 0 10px #8f0016!important;
+  transition:opacity .08s linear,filter .08s linear,box-shadow .08s linear!important;
+}
+.voice-display .scanner-module.speaking .scanner-column i{
+  filter:brightness(1.65)!important;
+  box-shadow:0 0 8px #ff263b,0 0 18px #ff001c!important;
+}
+@media(max-width:520px){
+  .voicebox{height:clamp(170px,25vh,215px)!important}
+  .voice-display .scanner-module{
+    grid-template-columns:repeat(3,23px)!important;
+    column-gap:clamp(13px,5vw,19px)!important;
+    height:145px!important;
+    min-height:145px!important;
+  }
+  .voice-display .scanner-column{
+    width:23px!important;
+    height:145px!important;
+    min-height:145px!important;
+  }
+  .voice-display .scanner-column i{width:23px!important;min-height:13px!important}
+}
