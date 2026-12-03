@@ -27,23 +27,29 @@ function add(who, text) {
   messages.scrollTop = messages.scrollHeight;
 }
 
+// iOS Safari peut ne publier sa liste de voix qu'après voiceschanged.
+// On déclenche son chargement dès l'ouverture de l'application.
+if (window.speechSynthesis) {
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener?.("voiceschanged", () => speechSynthesis.getVoices());
+}
+
 function frenchVoice() {
-  const voices = speechSynthesis.getVoices()
-    .filter(item => item.lang.toLowerCase().startsWith("fr"));
-  // Prefer a naturally lower French voice when iOS exposes one. The exact
-  // available voices depend on the voices installed on the user's iPhone.
+  const voices = (speechSynthesis?.getVoices() || [])
+    .filter(item => item.lang?.toLowerCase().startsWith("fr"));
+  // Priorité aux voix françaises masculines disponibles sur l'appareil.
+  // On exclut explicitement Daniel, qui n'est pas la référence française voulue.
   const preferred = voices.find(item =>
-    /thomas|paul|nicolas|henri|antoine|alexandre/i.test(item.name)
+    /^(?!.*daniel).*(thomas|paul|nicolas|henri|antoine|alexandre)/i.test(item.name)
   );
-  return preferred || voices.find(item => /fr[-_]fr/i.test(item.lang)) || voices[0] || null;
+  return preferred ||
+    voices.find(item => /fr[-_]fr/i.test(item.lang)) ||
+    voices[0] ||
+    null;
 }
 
 let activeSpeech = null;
 let meterTimer = null;
-
-function stopMeter() {
-  document.querySelector(".voicebox")?.classList.remove("speaking");
-}
 
 function startMeter() {
   const module = document.querySelector(".scanner-module");
@@ -79,7 +85,6 @@ function startMeter() {
   paint(0);
   meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 55);
 }
-startMeter();
 
 function speak(text) {
   const scanner = document.querySelector(".voicebox");
@@ -88,20 +93,24 @@ function speak(text) {
     activeSpeech = null;
     return;
   }
-  // Ignore end/error events from an older utterance cancelled by a new reply.
+
   activeSpeech = null;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   activeSpeech = utterance;
   utterance.lang = "fr-FR";
-  utterance.rate = 0.88;
-  utterance.pitch = 0.72;
+  // Débit mesuré et hauteur légèrement abaissée : une diction posée,
+  // sans accélération ni effet de voix artificiellement grave.
+  utterance.rate = 0.86;
+  utterance.pitch = 0.82;
   utterance.volume = 1;
+
   const voice = frenchVoice();
   if (voice) {
     utterance.voice = voice;
     utterance.lang = voice.lang;
   }
+
   scanner?.classList.add("speaking");
   startMeter();
   utterance.onstart = () => {
@@ -119,6 +128,7 @@ function speak(text) {
   utterance.onerror = finish;
   speechSynthesis.speak(utterance);
 }
+startMeter();
 
 function reply(text) {
   $("greeting").textContent = "MESSAGE REÇU.";
@@ -222,7 +232,6 @@ function beginRecognition(Recognition) {
     $("talkButton").classList.remove("listening");
     $("voiceStatus").textContent = "MICRO INACTIF";
 
-    // Wait until Safari has fully released the microphone before KITT speaks.
     if (transcript) {
       command(transcript);
     } else if (errorCode === "no-speech") {
@@ -248,8 +257,6 @@ function beginRecognition(Recognition) {
 }
 
 function startMic(Recognition) {
-  // A short spoken cue before recognition is a known partial workaround for
-  // Safari audio-session problems. Recognition starts only after the cue ends.
   if (cfg.voice && window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined") {
     speechSynthesis.cancel();
     const cue = new SpeechSynthesisUtterance("Je vous écoute.");
@@ -259,8 +266,8 @@ function startMic(Recognition) {
       cue.voice = voice;
       cue.lang = voice.lang;
     }
-    cue.rate = 0.95;
-    cue.pitch = 0.72;
+    cue.rate = 0.92;
+    cue.pitch = 0.82;
     cue.onend = () => {
       if (!recognition) beginRecognition(Recognition);
     };
