@@ -46,37 +46,32 @@ function stopMeter() {
 }
 
 function startMeter() {
-  const bar = document.querySelector(".scanner-bar");
-  if (!bar || meterTimer !== null) return;
-  const segments = [...bar.querySelectorAll("i")];
+  const module = document.querySelector(".scanner-module");
+  if (!module || meterTimer !== null) return;
+  const sideLeds = [...module.querySelectorAll(".scanner-side i")];
+  const core = module.querySelector(".scanner-core");
   const startedAt = performance.now();
 
-  // A single bright head travels across the horizontal bar and reverses,
-  // leaving the soft incandescent afterglow associated with the TV scanner.
+  // Original French KITT reference: one tall central red light,
+  // flanked symmetrically by three short horizontal LEDs on each side.
+  // The side LEDs breathe in a restrained sequence; there is no horizontal sweep.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    const speed = speaking ? 2.7 : 1.8;
-    const position = (Math.sin(time * speed - Math.PI / 2) + 1) / 2;
-    const head = position * (segments.length - 1);
-    segments.forEach((segment, index) => {
-      const distance = Math.abs(index - head);
-      const intensity = Math.max(0, 1 - distance / 4.1);
-      const opacity = 0.06 + intensity * (speaking ? 0.94 : 0.72);
-      const glow = Math.round(2 + intensity * (speaking ? 17 : 11));
-      segment.classList.toggle("meter-on", intensity > 0.08);
-      segment.style.setProperty("opacity", String(opacity), "important");
-      segment.style.setProperty("background", intensity > 0.78
-        ? "linear-gradient(180deg,#fffafa 0%,#ff6570 28%,#ff1428 68%,#9d0010 100%)"
-        : intensity > 0.08
-          ? "linear-gradient(180deg,#ff3445 0%,#e0001b 55%,#71000b 100%)"
-          : "#26050a", "important");
-      segment.style.setProperty("box-shadow", intensity > 0.08
-        ? `0 0 ${glow}px #ff1028,0 0 ${glow * 1.8}px #e0001caa,inset 0 0 2px #ffd0d0`
-        : "inset 0 0 2px #100", "important");
+    const phase = time * (speaking ? 3.2 : 1.65);
+    const pulse = (Math.sin(phase) + 1) / 2;
+    if (core) {
+      const glow = speaking ? 0.82 + pulse * 0.18 : 0.58 + pulse * 0.12;
+      core.style.setProperty("--core-glow", String(glow));
+    }
+    sideLeds.forEach((led, index) => {
+      const pairPhase = Math.sin(phase - Math.abs(index - 1) * 0.42);
+      const level = speaking ? 0.62 + (pairPhase + 1) * 0.19 : 0.30 + (pairPhase + 1) * 0.12;
+      led.style.setProperty("--led-level", String(level));
     });
+    module.classList.toggle("speaking", Boolean(speaking));
   };
   paint(0);
-  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 35);
+  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 55);
 }
 startMeter();
 
