@@ -348,3 +348,8 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   .voice-display .scanner-side-column{height:88px!important}
   .voice-display .scanner-center-column{height:120px!important}
 }
+
+.utility-actions{display:flex;flex-direction:column;align-items:center;gap:3px}
+.voice-settings-button{border:0;background:transparent;color:#666;font-size:9px;letter-spacing:.13em;padding:5px 8px;cursor:pointer}
+.voice-settings-button:active{color:#ddd}
+dialog select{padding:10px;background:#080808;color:#fff;border:1px solid #555;border-radius:6px;max-width:100%;font:inherit}
