@@ -301,3 +301,26 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   .voice-display .scanner-column{height:82px!important}
   .voice-display .scanner-center-column{height:108px!important}
 }
+
+
+/* Brightness correction: visible red LEDs at rest, vivid scan while speaking */
+.voice-display .scanner-column i{
+  opacity:.30!important;
+  filter:brightness(1.05)!important;
+  box-shadow:0 0 3px #d0001a88,0 0 7px #a0001855!important;
+}
+.voice-display .scanner-column i.meter-on{
+  opacity:.78!important;
+  filter:brightness(1.35)!important;
+  box-shadow:0 0 5px #ff1a32cc,0 0 11px #e00020aa!important;
+}
+.voicebox.speaking .voice-display .scanner-column i{
+  opacity:.96!important;
+  filter:brightness(1.65)!important;
+  box-shadow:0 0 7px #ff263f,0 0 15px #ff001cdd,0 0 24px #c90018bb!important;
+}
+.voicebox.speaking .voice-display .scanner-column i.meter-on{
+  opacity:1!important;
+  filter:brightness(2)!important;
+  box-shadow:0 0 9px #ff5264,0 0 20px #ff001c,0 0 30px #ff001c!important;
+}
