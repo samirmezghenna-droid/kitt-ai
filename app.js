@@ -42,48 +42,42 @@ let activeSpeech = null;
 let meterTimer = null;
 
 function stopMeter() {
-  // The original-style scanner keeps sweeping while KITT is idle.
-  // Speech state only changes its intensity; it does not stop the movement.
   document.querySelector(".voicebox")?.classList.remove("speaking");
 }
 
 function startMeter() {
-  const columns = [...document.querySelectorAll(".voice-column")];
-  if (columns.length !== 3 || meterTimer !== null) return;
-
-  // Keep the three vertical LED banks in phase. The moving bright head
-  // reverses at each end and leaves a fading incandescent-style tail.
+  const bar = document.querySelector(".scanner-bar");
+  if (!bar || meterTimer !== null) return;
+  const segments = [...bar.querySelectorAll("i")];
   const startedAt = performance.now();
+
+  // A single bright head travels across the horizontal bar and reverses,
+  // leaving the soft incandescent afterglow associated with the TV scanner.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    const speed = speaking ? 2.45 : 1.65;
-    const travel = (Math.sin(time * speed - Math.PI / 2) + 1) / 2;
-    columns.forEach((column, colIndex) => {
-      const segments = [...column.querySelectorAll("i")];
-      const head = travel * (segments.length - 1);
-      segments.forEach((segment, index) => {
-        const distance = Math.abs(index - head);
-        const intensity = Math.max(0, 1 - distance / 3.4);
-        const glow = Math.round(2 + intensity * (speaking ? 16 : 7));
-        const opacity = (speaking ? 0.10 : 0.055) + intensity * (speaking ? 0.90 : 0.48);
-        segment.classList.toggle("meter-on", intensity > 0.08);
-        segment.style.setProperty("opacity", String(opacity), "important");
-        segment.style.setProperty("background", intensity > 0.78
-          ? "linear-gradient(180deg,#fff1f1 0%,#ff4a58 38%,#e00019 100%)"
-          : intensity > 0.08
-            ? "linear-gradient(180deg,#ff394b 0%,#d00019 55%,#78000d 100%)"
-            : "#3c050a", "important");
-        segment.style.setProperty("box-shadow", intensity > 0.08
-          ? `0 0 ${glow}px #ff1028,0 0 ${glow * 1.6}px #e0001c88,inset 0 0 2px #ffd0d0`
-          : "inset 0 0 2px #230000", "important");
-      });
+    const speed = speaking ? 2.7 : 1.8;
+    const position = (Math.sin(time * speed - Math.PI / 2) + 1) / 2;
+    const head = position * (segments.length - 1);
+    segments.forEach((segment, index) => {
+      const distance = Math.abs(index - head);
+      const intensity = Math.max(0, 1 - distance / 4.1);
+      const opacity = 0.06 + intensity * (speaking ? 0.94 : 0.72);
+      const glow = Math.round(2 + intensity * (speaking ? 17 : 11));
+      segment.classList.toggle("meter-on", intensity > 0.08);
+      segment.style.setProperty("opacity", String(opacity), "important");
+      segment.style.setProperty("background", intensity > 0.78
+        ? "linear-gradient(180deg,#fffafa 0%,#ff6570 28%,#ff1428 68%,#9d0010 100%)"
+        : intensity > 0.08
+          ? "linear-gradient(180deg,#ff3445 0%,#e0001b 55%,#71000b 100%)"
+          : "#26050a", "important");
+      segment.style.setProperty("box-shadow", intensity > 0.08
+        ? `0 0 ${glow}px #ff1028,0 0 ${glow * 1.8}px #e0001caa,inset 0 0 2px #ffd0d0`
+        : "inset 0 0 2px #100", "important");
     });
   };
-
   paint(0);
-  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 40);
+  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 35);
 }
-
 startMeter();
 
 function speak(text) {
