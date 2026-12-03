@@ -81,27 +81,30 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Au repos, le modulateur reste presque éteint. Pendant la synthèse,
-  // une impulsion lumineuse parcourt les trois colonnes.
+  // Le modulateur d'origine ne balaie pas une colonne après l'autre :
+  // ses trois barres verticales montent et descendent comme un vumètre.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    const phase = (time / 0.72) % 4;
-    const active = phase < 2 ? Math.floor(phase) : 2 - Math.floor(phase - 2);
     columns.forEach((column, columnIndex) => {
-      const distance = Math.abs(columnIndex - active);
-      const base = distance === 0 ? 1 : distance === 1 ? 0.28 : 0.075;
-      [...column.children].forEach((led) => {
+      const leds = [...column.children];
+      leds.forEach((led, ledIndex) => {
         if (!speaking) {
-          led.style.setProperty("--led-level", "0.075");
-          led.style.filter = "brightness(.75)";
+          led.style.setProperty("--led-level", "0.035");
+          led.style.filter = "brightness(.62)";
           led.style.boxShadow = "none";
-        } else {
-          const ledIndex = [...column.children].indexOf(led);\n        const ledWave = 0.78 + 0.22 * Math.sin((time * 5.2) - ledIndex * 0.7);\n        led.style.setProperty("--led-level", String(base * ledWave));
-          led.style.filter = distance === 0 ? "brightness(1.35)" : "brightness(1)";
-          led.style.boxShadow = distance === 0
-            ? "0 0 4px #b9001b, 0 0 9px #8f0016"
-            : "0 0 2px #68000a";
+          return;
         }
+
+        // Trois niveaux indépendants, avec un mouvement irrégulier et fluide.
+        const phase = time * (2.1 + columnIndex * 0.19) + columnIndex * 1.7;
+        const wave = (Math.sin(phase + ledIndex * 0.82) + 1) / 2;
+        const accent = (Math.sin(time * 7.3 + ledIndex * 1.9 + columnIndex) + 1) / 2;
+        const level = Math.max(0.12, Math.min(1, 0.18 + wave * 0.58 + accent * 0.24));
+        led.style.setProperty("--led-level", String(level));
+        led.style.filter = `brightness(${0.8 + level * 0.8})`;
+        led.style.boxShadow = level > 0.62
+          ? "0 0 4px #b9001b, 0 0 9px #8f0016"
+          : "0 0 2px #68000a";
       });
     });
     module.classList.toggle("speaking", Boolean(speaking));
