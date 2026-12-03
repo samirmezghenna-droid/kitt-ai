@@ -59,8 +59,10 @@
 </section>
 </main>
 <dialog id="settingsDialog"><form method="dialog"><div class="heading">RÉGLAGES SYSTÈME <button>×</button></div><label>URL du service IA (Worker sécurisé)<input id="aiEndpoint" type="url" placeholder="https://mon-worker.example.workers.dev/chat"></label><p class="hint">Laissez vide pour les commandes locales. Ne placez jamais une clé API ici.</p><label>Voix française de KITT<select id="voiceChoice"><option value="">Voix française automatique</option></select></label>
-<p class="hint">Les voix proposées sont celles installées et disponibles sur cet iPhone. La liste peut apparaître après quelques instants.</p>
+<p class="hint">Les voix proposées sont celles installées sur cet iPhone.</p>
+<label><input id="aiVoiceEnabled" type="checkbox"> Voix IA KITT (connexion Internet et consommation API)</label>
+<p class="hint">La voix IA est générée artificiellement. Thomas reste disponible en secours.</p>
 <label><input id="voiceEnabled" type="checkbox" checked> Réponses vocales</label><label><input id="sarcasmEnabled" type="checkbox" checked> Humour sarcastique</label><button id="saveSettings" value="save">ENREGISTRER</button></form></dialog>
-<script type="module" src="./app.js?v=52"></script>
+<script type="module" src="./app.js?v=53"></script>
 </body>
 </html>
