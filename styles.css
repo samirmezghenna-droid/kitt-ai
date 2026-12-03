@@ -434,3 +434,43 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
 @media(orientation:landscape) and (max-height:520px){
   .scanner-module{width:clamp(125px,30%,175px)!important;padding:9% 12%!important}
 }
+
+
+/* Visibility fix: keep all 15 red LED segments visible on iPhone. */
+.voice-display .scanner-module{
+  min-height:170px!important;
+  height:88%!important;
+  padding:12px 14px!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+}
+.voice-display .scanner-column{
+  min-height:140px!important;
+  height:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  gap:5px!important;
+}
+.voice-display .scanner-column i{
+  display:block!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  min-height:12px!important;
+  height:auto!important;
+  background:#ff1b2b!important;
+  opacity:.78!important;
+  filter:brightness(1.15)!important;
+  box-shadow:0 0 5px #ff1b2b,0 0 11px #d00020!important;
+  border:1px solid #ff5260!important;
+}
+.voice-display .scanner-module.speaking .scanner-column i{
+  opacity:1!important;
+  filter:brightness(1.6)!important;
+  box-shadow:0 0 8px #ff263b,0 0 18px #ff001c!important;
+}
+@media(max-width:520px){
+ .voice-display .scanner-module{min-height:180px!important;width:clamp(150px,58%,205px)!important}
+ .voice-display .scanner-column{min-height:150px!important}
+ .voice-display .scanner-column i{min-height:13px!important}
+}
