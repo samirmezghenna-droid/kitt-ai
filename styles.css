@@ -353,3 +353,79 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
 .voice-settings-button{border:0;background:transparent;color:#666;font-size:9px;letter-spacing:.13em;padding:5px 8px;cursor:pointer}
 .voice-settings-button:active{color:#ddd}
 dialog select{padding:10px;background:#080808;color:#fff;border:1px solid #555;border-radius:6px;max-width:100%;font:inherit}
+
+
+/* Final scanner tuning: three compact segmented red columns, dark at rest */
+.voicebox{
+  width:100%!important;
+  height:clamp(168px,24vh,214px)!important;
+  min-height:150px!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+.voice-display{
+  width:100%!important;
+  height:100%!important;
+  min-height:150px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0!important;
+}
+.voice-display .scanner-module{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:clamp(18px,5.2vw,30px)!important;
+  width:max-content!important;
+  max-width:100%!important;
+  height:100%!important;
+  margin:0 auto!important;
+}
+.voice-display .scanner-column{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:space-between!important;
+  align-items:stretch!important;
+  flex:0 0 auto!important;
+  width:clamp(16px,4.4vw,20px)!important;
+  height:clamp(102px,16vh,118px)!important;
+  gap:clamp(4px,.75vh,6px)!important;
+}
+.voice-display .scanner-center-column{
+  width:clamp(18px,4.9vw,22px)!important;
+  height:clamp(142px,20vh,166px)!important;
+}
+.voice-display .scanner-column i{
+  display:block!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  width:100%!important;
+  border-radius:1px!important;
+  background:linear-gradient(90deg,#4b0008 0%,#a90017 35%,#d20a20 55%,#5a0009 100%)!important;
+  opacity:var(--led-level,.075)!important;
+  filter:brightness(.72)!important;
+  box-shadow:inset 0 0 1px #ff2638!important;
+  transition:opacity .08s linear,filter .08s linear,box-shadow .08s linear!important;
+}
+.voice-display .scanner-module.speaking .scanner-column i{
+  filter:brightness(1.3)!important;
+  box-shadow:0 0 5px #e60020,0 0 10px #9c0016!important;
+}
+@media(max-width:520px){
+ .voicebox{height:clamp(158px,22vh,190px)!important}
+ .voice-display .scanner-module{gap:clamp(17px,5vw,24px)!important}
+ .voice-display .scanner-side-column{width:clamp(15px,4.2vw,18px)!important;height:clamp(98px,15vh,112px)!important}
+ .voice-display .scanner-center-column{width:clamp(17px,4.7vw,20px)!important;height:clamp(132px,19vh,150px)!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .voicebox{height:124px!important;min-height:120px!important}
+ .voice-display .scanner-side-column{height:84px!important}
+ .voice-display .scanner-center-column{height:116px!important}
+}
+@media(display-mode:standalone) and (max-width:900px){
+ .voicebox{height:clamp(168px,25vh,214px)!important}
+}
