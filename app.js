@@ -28,11 +28,14 @@ function add(who, text) {
 }
 
 function frenchVoice() {
-  const voices = speechSynthesis.getVoices();
-  // Prefer Daniel only when the installed voice is French; otherwise use a French voice.
-  return voices.find(item =>
-    /daniel/i.test(item.name) && item.lang.toLowerCase().startsWith("fr")
-  ) || voices.find(item => item.lang.toLowerCase().startsWith("fr"));
+  const voices = speechSynthesis.getVoices()
+    .filter(item => item.lang.toLowerCase().startsWith("fr"));
+  // Prefer a naturally lower French voice when iOS exposes one. The exact
+  // available voices depend on the voices installed on the user's iPhone.
+  const preferred = voices.find(item =>
+    /thomas|paul|nicolas|henri|antoine|alexandre/i.test(item.name)
+  );
+  return preferred || voices.find(item => /fr[-_]fr/i.test(item.lang)) || voices[0] || null;
 }
 
 let activeSpeech = null;
@@ -107,8 +110,8 @@ function speak(text) {
   const utterance = new SpeechSynthesisUtterance(text);
   activeSpeech = utterance;
   utterance.lang = "fr-FR";
-  utterance.rate = 0.82;
-  utterance.pitch = 0.55;
+  utterance.rate = 0.88;
+  utterance.pitch = 0.72;
   utterance.volume = 1;
   const voice = frenchVoice();
   if (voice) {
@@ -273,7 +276,8 @@ function startMic(Recognition) {
       cue.voice = voice;
       cue.lang = voice.lang;
     }
-    cue.rate = 1;
+    cue.rate = 0.95;
+    cue.pitch = 0.72;
     cue.onend = () => {
       if (!recognition) beginRecognition(Recognition);
     };
