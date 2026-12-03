@@ -81,17 +81,20 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Le balayage se déplace verticalement pendant toute la réponse vocale.
+  // Balayage horizontal : la lumière va de la colonne gauche à la droite,
+  // puis revient. La colonne centrale reste constamment la plus intense.
   const paint = (time) => {
     const box = document.querySelector(".voicebox");
     const speaking = Boolean(box?.classList.contains("speaking") || window.speechSynthesis?.speaking);
-    const cycle = (Math.sin(time * 5.2 - Math.PI / 2) + 1) / 2;
-    const position = cycle * 6;
-    columns.forEach((column) => {
+    const phase = (time * 0.82) % 2;
+    const sweepPosition = phase <= 1 ? phase * 2 : (2 - phase) * 2;
+    columns.forEach((column, columnIndex) => {
       const leds = [...column.querySelectorAll("i")];
       const isCenter = column.classList.contains("scanner-center-column");
-      const middle = (leds.length - 1) / 2;
-      leds.forEach((led, index) => {
+      const sidePosition = columnIndex === 0 ? 0 : 2;
+      const proximity = Math.max(0, 1 - Math.abs(sweepPosition - sidePosition) / 2);
+      const strength = isCenter ? 1 : 0.16 + proximity * 0.62;
+      leds.forEach((led) => {
         if (!speaking) {
           led.classList.remove("meter-on");
           led.style.opacity = "0.12";
@@ -99,15 +102,10 @@ function startMeter() {
           led.style.boxShadow = "none";
           return;
         }
-        const distanceFromSweep = Math.abs(index - position);
-        const sweep = Math.max(0, 1 - distanceFromSweep / 2.15);
-        const outwardFade = Math.max(0.28, 1 - Math.abs(index - middle) * 0.12);
-        const strength = isCenter ? sweep : sweep * outwardFade * 0.68;
-        const lit = strength > 0.04;
-        led.classList.toggle("meter-on", lit);
-        led.style.opacity = String(0.12 + strength * (isCenter ? 0.88 : 0.72));
-        led.style.filter = `brightness(${0.72 + strength * (isCenter ? 1.65 : 1.1)})`;
-        led.style.boxShadow = strength > 0.08
+        led.classList.toggle("meter-on", strength > 0.2);
+        led.style.opacity = String(isCenter ? 1 : 0.12 + strength * 0.72);
+        led.style.filter = `brightness(${isCenter ? 1.9 : 0.72 + strength * 1.1})`;
+        led.style.boxShadow = strength > 0.2
           ? `0 0 ${3 + strength * 8}px rgba(255,25,48,${0.25 + strength * 0.7}), 0 0 13px rgba(220,0,30,${strength * 0.55})`
           : "none";
       });
