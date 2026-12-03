@@ -76,44 +76,41 @@ let activeSpeech = null;
 let meterTimer = null;
 
 function startMeter() {
-  const bar = document.querySelector(".scanner-bar");
-  if (!bar || meterTimer !== null) return;
-  const leds = [...bar.querySelectorAll("i")];
+  const module = document.querySelector(".scanner-module");
+  if (!module || meterTimer !== null) return;
+  const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // La barre rouge balaie horizontalement, puis repart dans l'autre sens.
+  // Le voicebox d'origine : trois colonnes verticales, la centrale plus haute.
+  // À la parole, les segments respirent en vagues douces, sans barre horizontale.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
-    const position = ((time * 13) % (2 * (leds.length - 1)));
-    const head = position <= leds.length - 1 ? position : 2 * (leds.length - 1) - position;
-
-    leds.forEach((led, index) => {
-      if (!speaking) {
-        led.classList.remove("meter-on");
-        led.style.opacity = "0.12";
-        led.style.background = "#26050a";
-        led.style.boxShadow = "inset 0 0 2px #100";
-        return;
-      }
-      const distance = Math.abs(index - head);
-      const intensity = Math.max(0, 1 - distance / 4.2);
-      if (intensity > 0.08) {
-        led.classList.add("meter-on");
-        led.style.opacity = String(0.18 + intensity * 0.82);
-        led.style.background = "linear-gradient(180deg,#ff9a9f 0%,#ff182d 48%,#a90017 100%)";
-        led.style.boxShadow = `0 0 ${3 + intensity * 6}px #ff263b,0 0 ${6 + intensity * 12}px #f00025`;
-      } else {
-        led.classList.remove("meter-on");
-        led.style.opacity = "0.18";
-        led.style.background = "#31060b";
-        led.style.boxShadow = "inset 0 0 2px #100";
-      }
+    columns.forEach((column, columnIndex) => {
+      const leds = [...column.querySelectorAll("i")];
+      leds.forEach((led, ledIndex) => {
+        if (!speaking) {
+          led.classList.remove("meter-on");
+          led.style.setProperty("--led-level", "0.07");
+          led.style.opacity = "0.07";
+          led.style.filter = "brightness(.58)";
+          led.style.boxShadow = "none";
+          return;
+        }
+        const phase = time * 5.2 + columnIndex * 1.35;
+        const vertical = ledIndex / Math.max(1, leds.length - 1);
+        const wave = (Math.sin(phase - vertical * 3.8) + 1) / 2;
+        const pulse = Math.max(0.12, wave * (0.72 + 0.28 * Math.sin(phase * 0.43 + columnIndex)));
+        led.classList.toggle("meter-on", pulse > 0.38);
+        led.style.setProperty("--led-level", String(0.12 + pulse * 0.82));
+        led.style.opacity = String(0.16 + pulse * 0.84);
+        led.style.filter = `brightness(${0.8 + pulse * 0.9})`;
+        led.style.boxShadow = `0 0 ${2 + pulse * 5}px rgba(255,0,35,${0.25 + pulse * 0.6})`;
+      });
     });
   };
   paint(0);
-  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 35);
+  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 55);
 }
-
 async function speak(text) {
   const scanner = document.querySelector(".voicebox");
   if (!cfg.voice) {
