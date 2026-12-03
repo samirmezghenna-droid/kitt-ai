@@ -437,3 +437,30 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   .voice-display .scanner-side-column{height:105px!important}
   .voice-display .scanner-center-column{height:175px!important}
 }
+
+
+/* Video-faithful geometry: all three LED columns identical in size */
+.voicebox{height:clamp(245px,37vh,320px)!important}
+.voice-display .scanner-module{align-items:center!important;gap:clamp(10px,2.5vw,16px)!important}
+.voice-display .scanner-column,
+.voice-display .scanner-center-column,
+.voice-display .scanner-side-column{
+  width:clamp(30px,7vw,40px)!important;
+  height:clamp(170px,25vh,205px)!important;
+  gap:clamp(3px,.55vh,5px)!important;
+}
+@media(max-width:520px){
+  .voicebox{height:clamp(240px,36vh,310px)!important}
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{
+    width:clamp(28px,7.2vw,36px)!important;
+    height:clamp(165px,25vh,195px)!important;
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  .voicebox{height:200px!important;min-height:190px!important}
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{height:145px!important}
+}
