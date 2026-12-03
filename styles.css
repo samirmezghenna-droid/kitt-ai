@@ -464,3 +464,34 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   .voice-display .scanner-center-column,
   .voice-display .scanner-side-column{height:145px!important}
 }
+
+
+/* Same dimensions and same seven LEDs in all three columns */
+.voice-display .scanner-module{align-items:center!important}
+.voice-display .scanner-column,
+.voice-display .scanner-center-column,
+.voice-display .scanner-side-column{
+  width:clamp(28px,7vw,38px)!important;
+  height:clamp(170px,25vh,205px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:clamp(3px,.55vh,5px)!important;
+}
+.voice-display .scanner-column i{
+  flex:1 1 0!important;
+  min-height:0!important;
+}
+@media(max-width:520px){
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{
+    width:clamp(27px,7vw,35px)!important;
+    height:clamp(165px,25vh,195px)!important;
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{height:145px!important}
+}
