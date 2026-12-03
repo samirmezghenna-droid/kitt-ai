@@ -370,6 +370,7 @@ $("wakeButton").onclick = () => {
 };
 
 $("settingsButton").onclick = () => $("settingsDialog").showModal();
+$("voiceSettingsButton").onclick = () => $("settingsDialog").showModal();
 $("saveSettings").onclick = () => {
   cfg = {
     endpoint: $("aiEndpoint").value.trim(),
