@@ -81,13 +81,13 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Le centre s'allume entièrement ; les côtés rayonnent depuis leur milieu.
+  // Centre: all seven LEDs fully lit. Sides: brightness fades symmetrically from the middle.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
+    const pulse = 0.88 + 0.12 * Math.sin(time * 7.2);
     columns.forEach((column) => {
       const leds = [...column.querySelectorAll("i")];
       const isCenter = column.classList.contains("scanner-center-column");
-      const pulse = 0.78 + 0.22 * Math.sin(time * 7.2);
       const middle = (leds.length - 1) / 2;
       leds.forEach((led, ledIndex) => {
         if (!speaking) {
@@ -98,14 +98,12 @@ function startMeter() {
           return;
         }
         const distance = Math.abs(ledIndex - middle);
-        const intensity = isCenter ? 1 : Math.max(0.18, 1 - distance * 0.25);
-        const lit = isCenter || intensity * pulse > 0.28;
-        led.classList.toggle("meter-on", lit);
-        led.style.opacity = isCenter ? "1" : String(0.22 + 0.68 * intensity * pulse);
-        led.style.filter = `brightness(${isCenter ? 1.55 : 0.85 + intensity * 0.55})`;
-        led.style.boxShadow = lit
-          ? `0 0 ${isCenter ? 7 : 4 + intensity * 3}px rgba(255,20,45,${0.35 + intensity * 0.55}), 0 0 12px rgba(220,0,30,${0.25 + intensity * 0.45})`
-          : "none";
+        const sideBrightness = Math.max(0.18, 1 - distance * 0.25);
+        const brightness = isCenter ? 1 : sideBrightness;
+        led.classList.add("meter-on");
+        led.style.opacity = isCenter ? "1" : String(0.22 + 0.68 * brightness * pulse);
+        led.style.filter = `brightness(${isCenter ? 1.55 : 0.8 + brightness * 0.65})`;
+        led.style.boxShadow = `0 0 ${isCenter ? 7 : 3 + brightness * 4}px rgba(255,20,45,${0.3 + brightness * 0.6}), 0 0 12px rgba(220,0,30,${0.2 + brightness * 0.5})`;
       });
     });
   };
