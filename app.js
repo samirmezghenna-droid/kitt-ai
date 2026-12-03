@@ -81,30 +81,25 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Le voicebox d'origine : trois colonnes verticales, la centrale plus haute.
-  // À la parole, les segments respirent en vagues douces, sans barre horizontale.
+  // Voicebox KITT : trois colonnes verticales, la centrale plus haute.
+  // Les segments montent et descendent comme un vumètre pendant la voix.
   const paint = (time) => {
     const speaking = document.querySelector(".voicebox")?.classList.contains("speaking");
     columns.forEach((column, columnIndex) => {
       const leds = [...column.querySelectorAll("i")];
+      const phase = time * 7.2 + columnIndex * 1.15;
+      const level = speaking
+        ? 0.22 + 0.78 * Math.abs(Math.sin(phase)) * (0.78 + 0.22 * Math.sin(phase * 0.37 + columnIndex))
+        : 0;
       leds.forEach((led, ledIndex) => {
-        if (!speaking) {
-          led.classList.remove("meter-on");
-          led.style.setProperty("--led-level", "0.07");
-          led.style.opacity = "0.07";
-          led.style.filter = "brightness(.58)";
-          led.style.boxShadow = "none";
-          return;
-        }
-        const phase = time * 5.2 + columnIndex * 1.35;
-        const vertical = ledIndex / Math.max(1, leds.length - 1);
-        const wave = (Math.sin(phase - vertical * 3.8) + 1) / 2;
-        const pulse = Math.max(0.12, wave * (0.72 + 0.28 * Math.sin(phase * 0.43 + columnIndex)));
-        led.classList.toggle("meter-on", pulse > 0.38);
-        led.style.setProperty("--led-level", String(0.12 + pulse * 0.82));
-        led.style.opacity = String(0.16 + pulse * 0.84);
-        led.style.filter = `brightness(${0.8 + pulse * 0.9})`;
-        led.style.boxShadow = `0 0 ${2 + pulse * 5}px rgba(255,0,35,${0.25 + pulse * 0.6})`;
+        const fromBottom = leds.length - 1 - ledIndex;
+        const lit = speaking && fromBottom / leds.length < level;
+        led.classList.toggle("meter-on", lit);
+        led.style.opacity = speaking ? (lit ? "1" : "0.24") : "0.12";
+        led.style.filter = speaking && lit ? "brightness(1.7)" : "brightness(.72)";
+        led.style.boxShadow = speaking && lit
+          ? "0 0 5px rgba(255,20,45,.9), 0 0 11px rgba(220,0,30,.65)"
+          : "none";
       });
     });
   };
