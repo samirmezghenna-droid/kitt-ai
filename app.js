@@ -5,6 +5,7 @@ const $ = id => document.getElementById(id);
 let recognition = null;
 let wakeRecognition = null;
 let wakeActive = false;
+let restartWakeListening = null;
 const messages = $("messages");
 
 let cfg = {
@@ -400,6 +401,7 @@ $("wakeButton").onclick = () => {
     wakeActive = false;
     wakeRecognition?.stop();
     wakeRecognition = null;
+    restartWakeListening = null;
     $("wakeButton").textContent = "ACTIVER « BONJOUR KITT »";
     $("voiceStatus").textContent = "MICRO INACTIF";
     return;
@@ -410,7 +412,7 @@ $("wakeButton").onclick = () => {
   $("voiceStatus").textContent = "ÉCOUTE AU PREMIER PLAN";
 
   const listen = () => {
-    if (!wakeActive) return;
+    if (!wakeActive || document.visibilityState !== "visible" || wakeRecognition) return;
     wakeRecognition = new Recognition();
     wakeRecognition.lang = "fr-FR";
     wakeRecognition.continuous = true;
@@ -426,7 +428,11 @@ $("wakeButton").onclick = () => {
     };
     wakeRecognition.onend = () => {
       wakeRecognition = null;
-      if (wakeActive) setTimeout(listen, 500);
+      if (wakeActive && document.visibilityState === "visible") {
+        setTimeout(() => {
+          if (wakeActive && !wakeRecognition && document.visibilityState === "visible") listen();
+        }, 500);
+      }
     };
     wakeRecognition.onerror = () => {
       $("voiceStatus").textContent = "MOT-CLÉ INTERROMPU PAR SAFARI";
@@ -438,8 +444,19 @@ $("wakeButton").onclick = () => {
       $("voiceStatus").textContent = "MICRO INACTIF";
     }
   };
+  restartWakeListening = listen;
   listen();
 };
+
+// Safari peut suspendre la reconnaissance vocale quand l'onglet passe en arrière-plan.
+// À son retour, on relance une seule instance si l'utilisateur avait activé le mot-clé.
+const resumeWakeListening = () => {
+  if (wakeActive && document.visibilityState === "visible" && !wakeRecognition) {
+    restartWakeListening?.();
+  }
+};
+document.addEventListener("visibilitychange", resumeWakeListening);
+window.addEventListener("pageshow", resumeWakeListening);
 
 $("settingsButton").onclick = () => $("settingsDialog").showModal();
 $("voiceSettingsButton").onclick = () => $("settingsDialog").showModal();
