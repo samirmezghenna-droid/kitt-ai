@@ -85,14 +85,14 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // Les colonnes latérales s'allument depuis leur LED centrale vers les extrémités.
-  // La colonne centrale balaie verticalement du bas vers le haut, puis redescend.
+  // La colonne centrale avance LED par LED, puis repart dans l'autre sens.
+  // Les colonnes latérales s'allument simultanément depuis leur LED centrale vers l'extérieur.
   const paint = (time) => {
     const box = document.querySelector(".voicebox");
     const speaking = Boolean(box?.classList.contains("speaking") || window.speechSynthesis?.speaking);
     const sideProgress = ((time * 1.25) % 1) * 3.6;
-    const centerPhase = (time * 2.4) % 12;
-    const centerPosition = centerPhase <= 6 ? 6 - centerPhase : centerPhase - 6;
+    const centerStep = Math.floor((time * 5) % 12);
+    const centerIndex = centerStep <= 6 ? 6 - centerStep : centerStep - 6;
 
     columns.forEach((column) => {
       const leds = [...column.querySelectorAll("i")];
@@ -109,7 +109,7 @@ function startMeter() {
         }
 
         const motionIntensity = isCenter
-          ? Math.max(0, 1 - Math.abs(index - centerPosition) * 1.35)
+          ? (index === centerIndex ? 1 : 0)
           : Math.max(0, Math.min(1, sideProgress - Math.abs(index - middle) + 1));
         const audioBoost = audioLevel > 0.008 ? Math.min(1.35, 0.55 + audioLevel * 5) : 1;
         const intensity = Math.min(1, motionIntensity * audioBoost);
