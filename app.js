@@ -102,8 +102,8 @@ function startMeter() {
       leds.forEach((led, index) => {
         if (!speaking) {
           led.classList.remove("meter-on");
-          led.style.setProperty("opacity", "0.12", "important");
-          led.style.setProperty("filter", "brightness(.72)", "important");
+          led.style.setProperty("opacity", "0.28", "important");
+          led.style.setProperty("filter", "brightness(.9)", "important");
           led.style.setProperty("box-shadow", "none", "important");
           return;
         }
