@@ -7,7 +7,7 @@ export async function speakKitt(text, chatEndpoint, hooks = {}) {
   let voiceEndpoint;
   try {
     const endpoint = new URL(chatEndpoint);
-    endpoint.pathname = endpoint.pathname.replace(/\\/+$/, "").replace(/\\/chat$/i, "") + "/voice";
+    endpoint.pathname = endpoint.pathname.replace(/\/+$/, "").replace(/\/chat$/i, "") + "/voice";
     voiceEndpoint = endpoint.toString();
   } catch {
     return false;
