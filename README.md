@@ -10,7 +10,8 @@ Prototype PWA mobile de KITT AI, assistant inspiré du tableau de bord noir et r
 - Dictée via Web Speech Recognition si le navigateur l'expose.
 - Mot-clé « Bonjour KITT » au premier plan après activation explicite et permission micro, uniquement si l'API est disponible.
 - Connexion IA facultative par proxy Cloudflare Worker ; la clé API reste côté serveur.
-- Voix IA masculine française facultative via Realtime WebRTC, avec repli automatique sur la voix iPhone.
+- Voix IA masculine française facultative via Realtime WebRTC, activable dans les réglages (connexion Internet et consommation API), avec repli automatique sur la voix iPhone.
+- Modulateur animé avec prise en compte du niveau sonore lorsque la voix IA distante est activée ; animation temporelle conservée avec la synthèse vocale iPhone.
 - Manifeste PWA et cache hors ligne de l'interface.
 
 ## Limites
@@ -46,6 +47,7 @@ La destination extraite est encodée dans le lien universel Waze (q=...&navigate
 3. Optionnel : définissez MODEL (par défaut gpt-4o-mini).
 4. Définissez ALLOWED_ORIGIN sur l'origine exacte de votre site GitHub Pages. Évitez le joker en production.
 5. Déployez le Worker et collez son URL dans KITT → Réglages.
+6. Activez « Voix IA KITT » uniquement si vous souhaitez utiliser la voix distante ; sinon KITT conserve la voix française de l’iPhone.
 
 Ne placez jamais la clé API dans app.js, dans les réglages du navigateur ou dans GitHub.
 
