@@ -495,3 +495,27 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   .voice-display .scanner-center-column,
   .voice-display .scanner-side-column{height:145px!important}
 }
+
+
+/* Modulator correction: all three columns have identical dimensions.
+   Inline LED meter values are applied with !important by app.js so the
+   idle dimming and the center/side scan remain visible over legacy rules. */
+.voice-display .scanner-column,
+.voice-display .scanner-center-column{
+  width:clamp(27px,7vw,36px)!important;
+  height:clamp(145px,21vh,168px)!important;
+}
+@media(max-width:520px){
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column{
+    width:clamp(25px,7vw,34px)!important;
+    height:clamp(145px,21vh,170px)!important;
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column{
+    width:clamp(20px,4vw,30px)!important;
+    height:clamp(82px,22vh,112px)!important;
+  }
+}
