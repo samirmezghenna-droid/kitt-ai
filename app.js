@@ -1,4 +1,5 @@
 import { localCommand, wazeUrl } from "./core.js";
+import { speakKitt } from "./voice.js";
 
 const $ = id => document.getElementById(id);
 let recognition = null;
@@ -10,15 +11,18 @@ let cfg = {
   endpoint: localStorage.getItem("kitt-endpoint") || "",
   voice: localStorage.getItem("kitt-voice") !== "false",
   voiceName: localStorage.getItem("kitt-voice-name") || "",
+  voiceAI: localStorage.getItem("kitt-voice-ai") === "true",
   sarcasm: localStorage.getItem("kitt-sarcasm") !== "false"
 };
 
 $("aiEndpoint").value = cfg.endpoint;
 $("voiceEnabled").checked = cfg.voice;
+$("voiceAIEnabled").checked = cfg.voiceAI;
 populateVoiceChoices();
 $("voiceChoice")?.addEventListener("change", event => {
   cfg.voiceName = event.target.value;
   localStorage.setItem("kitt-voice-name", cfg.voiceName);
+  localStorage.setItem("kitt-voice-ai", cfg.voiceAI);
 });
 $("sarcasmEnabled").checked = cfg.sarcasm;
 
@@ -74,6 +78,7 @@ function frenchVoice() {
 
 let activeSpeech = null;
 let meterTimer = null;
+let audioLevel = 0;
 
 function startMeter() {
   const module = document.querySelector(".scanner-module");
@@ -104,9 +109,11 @@ function startMeter() {
           return;
         }
 
-        const intensity = isCenter
+        const motionIntensity = isCenter
           ? Math.max(0, 1 - Math.abs(index - centerPosition) * 1.35)
           : Math.max(0, Math.min(1, sideProgress - Math.abs(index - middle) + 1));
+        const audioBoost = audioLevel > 0.008 ? Math.min(1.35, 0.55 + audioLevel * 5) : 1;
+        const intensity = Math.min(1, motionIntensity * audioBoost);
         led.classList.toggle("meter-on", intensity > 0.08);
         led.style.setProperty("opacity", String(0.12 + intensity * 0.82), "important");
         led.style.setProperty("filter", `brightness(${0.72 + intensity * 1.25})`, "important");
@@ -125,10 +132,36 @@ async function speak(text) {
   if (!cfg.voice) {
     scanner?.classList.remove("speaking");
     activeSpeech = null;
+    audioLevel = 0;
     return;
   }
 
-  if (!window.speechSynthesis) return;
+  if (cfg.voiceAI && cfg.endpoint) {
+    speechSynthesis?.cancel();
+    activeSpeech = null;
+    audioLevel = 0;
+    scanner?.classList.add("speaking");
+    startMeter();
+    const spoken = await speakKitt(text, cfg.endpoint, {
+      onStart: () => scanner?.classList.add("speaking"),
+      onAudioLevel: level => { audioLevel = level; },
+      onEnd: () => {
+        audioLevel = 0;
+        scanner?.classList.remove("speaking");
+      },
+      onError: () => {
+        audioLevel = 0;
+        scanner?.classList.remove("speaking");
+      }
+    });
+    if (spoken) return;
+  }
+
+  if (!window.speechSynthesis) {
+    scanner?.classList.remove("speaking");
+    return;
+  }
+  audioLevel = 0;
   activeSpeech = null;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
@@ -155,6 +188,7 @@ async function speak(text) {
   const finish = () => {
     if (activeSpeech !== utterance) return;
     activeSpeech = null;
+    audioLevel = 0;
     scanner?.classList.remove("speaking");
   };
   utterance.onend = finish;
@@ -385,6 +419,7 @@ $("saveSettings").onclick = () => {
     endpoint: $("aiEndpoint").value.trim(),
     voice: $("voiceEnabled").checked,
     voiceName: $("voiceChoice")?.value || "",
+    voiceAI: $("voiceAIEnabled").checked,
     sarcasm: $("sarcasmEnabled").checked
   };
   localStorage.setItem("kitt-endpoint", cfg.endpoint);
