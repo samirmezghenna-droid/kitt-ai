@@ -78,6 +78,7 @@ function frenchVoice() {
 let activeSpeech = null;
 let meterTimer = null;
 let audioLevel = 0;
+let lastSpeechBoundaryAt = 0;
 
 function startMeter() {
   const module = document.querySelector(".scanner-module");
@@ -94,9 +95,10 @@ function startMeter() {
     // Même balayage symétrique depuis le milieu pour les trois colonnes.
     // Les colonnes latérales s'arrêtent avant les deux LED d'extrémité ;
     // la colonne centrale parcourt toute la hauteur jusqu'aux extrémités.
-    const sweepPhase = (time * 0.62) % 1;
-    const sideProgress = sweepPhase * 2;
-    const centerProgress = sweepPhase * 4;
+    const boundaryAge = lastSpeechBoundaryAt ? performance.now() - lastSpeechBoundaryAt : Infinity;
+    const localEnvelope = Math.max(0, 1 - boundaryAge / 560);
+    const localProgress = 1 + 3 * Math.min(1, boundaryAge / 260);
+    const cloudDrive = Math.max(0, Math.min(1, audioLevel * 5));
 
     columns.forEach((column, columnIndex) => {
       const leds = [...column.querySelectorAll("i")];
@@ -114,13 +116,17 @@ function startMeter() {
 
         // Même vague qui s'élargit depuis le centre vers le haut et le bas.
         // Les côtés gardent les LED d'extrémité éteintes ; la centrale les atteint.
-        const progress = isCenter ? centerProgress : sideProgress;
+        // En voix locale, chaque frontière de mot relance une vague depuis le centre.
+        // En voix IA, le niveau audio réel pilote l'extension et l'intensité de la vague.
+        const usingAudioMeter = audioLevel > 0.008;
+        const driveProgress = usingAudioMeter ? 1 + cloudDrive * 3 : localProgress;
+        const envelope = usingAudioMeter ? Math.min(1, cloudDrive * 1.8) : localEnvelope;
+        const progress = isCenter ? driveProgress : driveProgress * 0.5;
         const motionIntensity = Math.max(
           0,
           Math.min(1, progress - Math.abs(index - middle) + 1)
         );
-        const audioBoost = audioLevel > 0.008 ? Math.min(1.25, 0.82 + audioLevel * 3.2) : 1;
-        const intensity = Math.min(1, motionIntensity * audioBoost);
+        const intensity = Math.min(1, motionIntensity * envelope);
         led.classList.toggle("meter-on", intensity > 0.12);
         led.style.setProperty("opacity", String(isCenter ? 0.12 + intensity * 0.88 : 0.10 + intensity * 0.78), "important");
         led.style.setProperty("filter", `brightness(${isCenter ? 0.78 + intensity * 1.55 : 0.68 + intensity * 1.15})`, "important");
@@ -188,14 +194,23 @@ async function speak(text) {
   startMeter();
   utterance.onstart = () => {
     if (activeSpeech === utterance) {
+      lastSpeechBoundaryAt = 0;
       scanner?.classList.add("speaking");
       startMeter();
+    }
+  };
+  // iOS expose les frontières de mots de la synthèse vocale, pas son flux audio brut.
+  // On s'en sert pour relancer le balayage au rythme des mots réellement prononcés.
+  utterance.onboundary = event => {
+    if (activeSpeech === utterance && (event.name === "word" || event.charIndex >= 0)) {
+      lastSpeechBoundaryAt = performance.now();
     }
   };
   const finish = () => {
     if (activeSpeech !== utterance) return;
     activeSpeech = null;
     audioLevel = 0;
+    lastSpeechBoundaryAt = 0;
     scanner?.classList.remove("speaking");
   };
   utterance.onend = finish;
