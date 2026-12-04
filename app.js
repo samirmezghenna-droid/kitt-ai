@@ -85,18 +85,17 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // La colonne centrale avance LED par LED, puis repart dans l'autre sens.
-  // Les colonnes latérales s'allument simultanément depuis leur LED centrale vers l'extérieur.
+  // La colonne centrale s'allume largement et reste le point fort du modulateur.
+  // Depuis ce centre lumineux, les LED des colonnes latérales se propagent vers les extrémités.
   const paint = (time) => {
     const box = document.querySelector(".voicebox");
     const speaking = Boolean(box?.classList.contains("speaking") || window.speechSynthesis?.speaking);
     const sideProgress = ((time * 1.25) % 1) * 3.6;
-    const centerStep = Math.floor((time * 5) % 12);
-    const centerIndex = centerStep <= 6 ? 6 - centerStep : centerStep - 6;
+    const centerPulse = 0.92 + 0.08 * Math.sin(time * 5.5);
 
     columns.forEach((column) => {
       const leds = [...column.querySelectorAll("i")];
-      const isCenter = column.classList.contains("scanner-center-column");
+      const isCenter = column.classList.contains("scanner-center-column") || columns.indexOf(column) === 1;
       const middle = (leds.length - 1) / 2;
 
       leds.forEach((led, index) => {
@@ -109,7 +108,7 @@ function startMeter() {
         }
 
         const motionIntensity = isCenter
-          ? (index === centerIndex ? 1 : 0)
+          ? centerPulse
           : Math.max(0, Math.min(1, sideProgress - Math.abs(index - middle) + 1));
         const audioBoost = audioLevel > 0.008 ? Math.min(1.35, 0.55 + audioLevel * 5) : 1;
         const intensity = Math.min(1, motionIntensity * audioBoost);
