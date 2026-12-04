@@ -549,3 +549,31 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
  .scanner-column{flex-basis:clamp(31px,8.5vw,44px)}
  .scanner-column i{min-height:6px}
 }
+
+
+/* Final scanner override: enforce three visible, identical KITT LED columns. */
+.scanner-module{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;gap:clamp(12px,3.5vw,24px)!important;
+}
+.scanner-column,.scanner-center-column,.scanner-side-column{
+  box-sizing:border-box!important;display:flex!important;
+  flex:0 0 clamp(30px,7vw,40px)!important;
+  width:clamp(30px,7vw,40px)!important;
+  height:clamp(155px,24vh,200px)!important;
+  min-height:0!important;flex-direction:column!important;
+  justify-content:space-between!important;align-items:stretch!important;
+  gap:clamp(3px,.55vh,5px)!important;
+}
+.scanner-column i{
+  display:block!important;flex:1 1 0!important;min-height:0!important;
+  width:100%!important;border-radius:2px!important;
+  background:linear-gradient(180deg,#ff5360 0%,#ed102b 52%,#9d0014 100%)!important;
+}
+@media(max-width:520px){
+  .scanner-column,.scanner-center-column,.scanner-side-column{
+    flex-basis:clamp(27px,7vw,35px)!important;
+    width:clamp(27px,7vw,35px)!important;
+    height:clamp(145px,22vh,185px)!important;
+  }
+}
