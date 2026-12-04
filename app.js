@@ -108,11 +108,11 @@ function startMeter() {
       leds.forEach((led, index) => {
         if (!speaking) {
           led.classList.remove("meter-on");
-          // Veille visible : les trois colonnes restent lisibles sans
-          // concurrencer l’animation plus lumineuse pendant la parole.
-          led.style.setProperty("opacity", "0.62", "important");
-          led.style.setProperty("filter", "brightness(1.22)", "important");
-          led.style.setProperty("box-shadow", "0 0 4px rgba(255,25,45,.72), 0 0 11px rgba(220,0,30,.46)", "important");
+          // Veille discrète : les LED restent perceptibles sans éclairer
+          // fortement le modulateur lorsque KITT ne parle pas.
+          led.style.setProperty("opacity", "0.22", "important");
+          led.style.setProperty("filter", "brightness(0.82)", "important");
+          led.style.setProperty("box-shadow", "none", "important");
           return;
         }
 
