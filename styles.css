@@ -572,3 +572,37 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
     height:clamp(145px,22vh,185px)!important;
   }
 }
+
+
+/* KITT mobile: give the original three-column voice modulator more screen space. */
+.voicebox{
+  height:clamp(285px,42vh,360px)!important;
+  min-height:285px!important;
+}
+.scanner-module{
+  gap:clamp(14px,4vw,22px)!important;
+}
+.scanner-column,.scanner-center-column,.scanner-side-column{
+  flex:0 0 clamp(36px,9vw,46px)!important;
+  width:clamp(36px,9vw,46px)!important;
+  height:clamp(190px,29vh,235px)!important;
+}
+@media(max-width:520px){
+  .voicebox{
+    height:clamp(285px,42vh,350px)!important;
+    min-height:285px!important;
+  }
+  .scanner-column,.scanner-center-column,.scanner-side-column{
+    flex-basis:clamp(36px,9vw,44px)!important;
+    width:clamp(36px,9vw,44px)!important;
+    height:clamp(190px,29vh,230px)!important;
+  }
+}
+@media(orientation:landscape) and (max-height:520px){
+  .voicebox{height:205px!important;min-height:195px!important}
+  .scanner-column,.scanner-center-column,.scanner-side-column{
+    flex-basis:clamp(24px,5vw,32px)!important;
+    width:clamp(24px,5vw,32px)!important;
+    height:150px!important;
+  }
+}
