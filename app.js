@@ -95,11 +95,12 @@ function startMeter() {
     // Même balayage symétrique depuis le milieu pour les trois colonnes.
     // Les colonnes latérales s'arrêtent avant les deux LED d'extrémité ;
     // la colonne centrale parcourt toute la hauteur jusqu'aux extrémités.
-    const boundaryAge = lastSpeechBoundaryAt ? performance.now() - lastSpeechBoundaryAt : Infinity;
-    const localEnvelope = Math.max(0, 1 - boundaryAge / 420);
-    // Accélération légère de la vague locale pour mieux coller au début
-    // des mots signalé par iOS, sans rendre le mouvement brutal.
-    const localProgress = 1 + 3 * Math.min(1, boundaryAge / 190);
+    const now = performance.now();
+    const boundaryAge = lastSpeechBoundaryAt ? Math.max(0, now - lastSpeechBoundaryAt) : Infinity;
+    // En voix locale, une vague progressive part du centre et atteint
+    // les extrémités en environ 225 ms. Elle s'atténue ensuite avant le mot suivant.
+    const localRadius = Math.min(3, boundaryAge / 75);
+    const localEnvelope = Math.max(0, 1 - Math.max(0, boundaryAge - 270) / 250);
     const cloudDrive = Math.max(0, Math.min(1, audioLevel * 5));
 
     columns.forEach((column, columnIndex) => {
@@ -123,16 +124,15 @@ function startMeter() {
         // En voix locale, chaque frontière de mot relance une vague depuis le centre.
         // En voix IA, le niveau audio réel pilote l'extension et l'intensité de la vague.
         const usingAudioMeter = audioLevel > 0.008;
-        const driveProgress = usingAudioMeter ? 1 + cloudDrive * 3 : localProgress;
         const envelope = usingAudioMeter ? Math.min(1, cloudDrive * 1.8) : localEnvelope;
-        // Les trois colonnes suivent exactement la même progression.
-        // Seules les deux LED d'extrémité des colonnes latérales restent éteintes.
-        const progress = driveProgress;
+        // Même vague sur les trois colonnes : chaque LED s'allume à son tour
+        // quand le front part du milieu. La colonne centrale atteint les bords ;
+        // les deux LED terminales des colonnes latérales restent éteintes.
+        const distance = Math.abs(index - middle);
         const isSideEndpoint = !isCenter && (index === 0 || index === leds.length - 1);
-        const motionIntensity = isSideEndpoint ? 0 : Math.max(
-          0,
-          Math.min(1, progress - Math.abs(index - middle) + 1)
-        );
+        const localIntensity = Math.max(0, Math.min(1, (localRadius + 0.65 - distance) / 0.65));
+        const cloudIntensity = Math.max(0, Math.min(1, 1 + cloudDrive * 3 - distance));
+        const motionIntensity = isSideEndpoint ? 0 : (usingAudioMeter ? cloudIntensity : localIntensity);
         const intensity = Math.min(1, motionIntensity * envelope);
         led.classList.toggle("meter-on", intensity > 0.12);
         led.style.setProperty("opacity", String(isCenter ? 0.12 + intensity * 0.88 : 0.10 + intensity * 0.78), "important");
@@ -201,7 +201,7 @@ async function speak(text) {
   startMeter();
   utterance.onstart = () => {
     if (activeSpeech === utterance) {
-      lastSpeechBoundaryAt = 0;
+      lastSpeechBoundaryAt = performance.now();
       scanner?.classList.add("speaking");
       startMeter();
     }
