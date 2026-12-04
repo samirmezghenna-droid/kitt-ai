@@ -98,9 +98,9 @@ function startMeter() {
       leds.forEach((led, index) => {
         if (!speaking) {
           led.classList.remove("meter-on");
-          led.style.opacity = "0.12";
-          led.style.filter = "brightness(.72)";
-          led.style.boxShadow = "none";
+          led.style.setProperty("opacity", "0.12", "important");
+          led.style.setProperty("filter", "brightness(.72)", "important");
+          led.style.setProperty("box-shadow", "none", "important");
           return;
         }
 
@@ -108,11 +108,11 @@ function startMeter() {
           ? Math.max(0, 1 - Math.abs(index - centerPosition) * 1.35)
           : Math.max(0, Math.min(1, sideProgress - Math.abs(index - middle) + 1));
         led.classList.toggle("meter-on", intensity > 0.08);
-        led.style.opacity = String(0.12 + intensity * 0.82);
-        led.style.filter = `brightness(${0.72 + intensity * 1.25})`;
-        led.style.boxShadow = intensity > 0.08
+        led.style.setProperty("opacity", String(0.12 + intensity * 0.82), "important");
+        led.style.setProperty("filter", `brightness(${0.72 + intensity * 1.25})`, "important");
+        led.style.setProperty("box-shadow", intensity > 0.08
           ? `0 0 ${3 + intensity * 8}px rgba(255,25,48,${0.25 + intensity * 0.7}), 0 0 13px rgba(220,0,30,${intensity * 0.55})`
-          : "none";
+          : "none", "important");
       });
     });
   };
