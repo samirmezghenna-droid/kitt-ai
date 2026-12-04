@@ -110,9 +110,9 @@ function startMeter() {
           led.classList.remove("meter-on");
           // Veille visible : les trois colonnes restent lisibles sans
           // concurrencer l’animation plus lumineuse pendant la parole.
-          led.style.setProperty("opacity", "0.42", "important");
-          led.style.setProperty("filter", "brightness(1.05)", "important");
-          led.style.setProperty("box-shadow", "0 0 3px rgba(255,20,40,.48), 0 0 8px rgba(190,0,24,.28)", "important");
+          led.style.setProperty("opacity", "0.62", "important");
+          led.style.setProperty("filter", "brightness(1.22)", "important");
+          led.style.setProperty("box-shadow", "0 0 4px rgba(255,25,45,.72), 0 0 11px rgba(220,0,30,.46)", "important");
           return;
         }
 
