@@ -783,3 +783,30 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
     flex-basis:44px!important;width:44px!important;height:265px!important;min-height:265px!important;
   }
 }
+
+
+/* KITT modulator: balanced size after user feedback (reduce the oversized version). */
+@media (max-width:1400px){
+  .voicebox{flex:0 0 300px!important;height:300px!important;min-height:300px!important}
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{
+    flex:0 0 40px!important;width:40px!important;height:230px!important;min-height:230px!important;
+  }
+}
+@media (max-width:380px){
+  .voicebox{flex-basis:280px!important;height:280px!important;min-height:280px!important}
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{
+    flex-basis:36px!important;width:36px!important;height:210px!important;min-height:210px!important;
+  }
+}
+@media (orientation:landscape) and (max-height:520px){
+  .voicebox{flex-basis:190px!important;height:190px!important;min-height:190px!important}
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{
+    flex-basis:28px!important;width:28px!important;height:135px!important;min-height:135px!important;
+  }
+}
