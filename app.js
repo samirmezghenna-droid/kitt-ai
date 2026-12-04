@@ -85,46 +85,49 @@ function startMeter() {
   const columns = [...module.querySelectorAll(".scanner-column")];
   const startedAt = performance.now();
 
-  // La colonne centrale anime une large bande de LED de haut en bas,
-  // tandis que les colonnes latérales propagent la lumière du centre vers l'extérieur.
+  // Modulateur vocal de KITT : la barre centrale balaie verticalement
+  // avec une zone lumineuse large ; les deux barres latérales s'allument
+  // symétriquement depuis leur milieu vers leurs extrémités.
   const paint = (time) => {
     const box = document.querySelector(".voicebox");
     const speaking = Boolean(box?.classList.contains("speaking") || window.speechSynthesis?.speaking);
-    const sideProgress = ((time * 1.25) % 1) * 3.6;
-    const centerPhase = (time * 1.35) % 2;
+    const centerPhase = (time * 0.9) % 2;
     const centerPosition = centerPhase <= 1 ? centerPhase * 6 : (2 - centerPhase) * 6;
+    const outwardProgress = ((time * 0.62) % 1) * 4.2;
 
-    columns.forEach((column) => {
+    columns.forEach((column, columnIndex) => {
       const leds = [...column.querySelectorAll("i")];
-      const isCenter = column.classList.contains("scanner-center-column") || columns.indexOf(column) === 1;
+      const isCenter = column.classList.contains("scanner-center-column") || columnIndex === 1;
       const middle = (leds.length - 1) / 2;
 
       leds.forEach((led, index) => {
         if (!speaking) {
           led.classList.remove("meter-on");
-          led.style.setProperty("opacity", "0.28", "important");
-          led.style.setProperty("filter", "brightness(.9)", "important");
+          led.style.setProperty("opacity", "0.16", "important");
+          led.style.setProperty("filter", "brightness(.72)", "important");
           led.style.setProperty("box-shadow", "none", "important");
           return;
         }
 
+        // La colonne centrale garde une bande lumineuse large qui se déplace.
+        // Les côtés se remplissent progressivement du centre vers l'extérieur.
         const motionIntensity = isCenter
-          ? Math.max(0.28, 1 - Math.abs(index - centerPosition) / 2.15)
-          : Math.max(0, Math.min(1, sideProgress - Math.abs(index - middle) + 1));
-        const audioBoost = audioLevel > 0.008 ? Math.min(1.35, 0.55 + audioLevel * 5) : 1;
+          ? Math.max(0, 1 - Math.abs(index - centerPosition) / 2.35)
+          : Math.max(0, Math.min(1, outwardProgress - Math.abs(index - middle) + 1));
+        const audioBoost = audioLevel > 0.008 ? Math.min(1.25, 0.82 + audioLevel * 3.2) : 1;
         const intensity = Math.min(1, motionIntensity * audioBoost);
-        led.classList.toggle("meter-on", intensity > 0.08);
-        led.style.setProperty("opacity", String(0.12 + intensity * 0.82), "important");
-        led.style.setProperty("filter", `brightness(${0.72 + intensity * 1.25})`, "important");
-        led.style.setProperty("box-shadow", intensity > 0.08
-          ? `0 0 ${3 + intensity * 8}px rgba(255,25,48,${0.25 + intensity * 0.7}), 0 0 13px rgba(220,0,30,${intensity * 0.55})`
+        led.classList.toggle("meter-on", intensity > 0.12);
+        led.style.setProperty("opacity", String(isCenter ? 0.12 + intensity * 0.88 : 0.10 + intensity * 0.78), "important");
+        led.style.setProperty("filter", `brightness(${isCenter ? 0.78 + intensity * 1.55 : 0.68 + intensity * 1.15})`, "important");
+        led.style.setProperty("box-shadow", intensity > 0.12
+          ? `0 0 ${isCenter ? 5 + intensity * 10 : 3 + intensity * 7}px rgba(255,25,48,${0.25 + intensity * 0.65}), 0 0 ${isCenter ? 18 : 12}px rgba(220,0,30,${intensity * 0.5})`
           : "none", "important");
       });
     });
   };
 
   paint(0);
-  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 45);
+  meterTimer = setInterval(() => paint((performance.now() - startedAt) / 1000), 40);
 }
 async function speak(text) {
   const scanner = document.querySelector(".voicebox");
