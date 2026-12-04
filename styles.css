@@ -519,3 +519,33 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
     height:clamp(82px,22vh,112px)!important;
   }
 }
+
+
+/* KITT scanner fix: match the actual scanner-* classes emitted by index.html. */
+.scanner-module{
+ display:flex;align-items:stretch;justify-content:center;
+ gap:clamp(22px,4vw,46px);width:100%;height:100%;min-height:0;
+}
+.scanner-column{
+ display:flex;flex:0 1 clamp(42px,6.5vw,68px);height:100%;min-height:0;
+ flex-direction:column;justify-content:space-between;align-items:stretch;
+ gap:clamp(2px,.45vh,4px);
+}
+.scanner-column i{
+ display:block;width:100%;height:auto;min-height:5px;flex:1 1 0;
+ border-radius:2px;background:#a90016;opacity:.12;
+ filter:brightness(.72);box-shadow:none;
+}
+.voicebox.speaking .scanner-column i{
+ opacity:.9;filter:brightness(1.35);
+ box-shadow:0 0 6px #ff1028,0 0 14px #ff001cbb,0 0 22px #c90018aa;
+}
+.scanner-column i.meter-on{
+ opacity:.95;filter:brightness(1.55);
+ box-shadow:0 0 7px #ff3448,0 0 16px #ff001c;
+}
+@media(max-width:520px){
+ .scanner-module{gap:clamp(20px,6vw,32px)}
+ .scanner-column{flex-basis:clamp(31px,8.5vw,44px)}
+ .scanner-column i{min-height:6px}
+}
