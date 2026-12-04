@@ -22,7 +22,6 @@ populateVoiceChoices();
 $("voiceChoice")?.addEventListener("change", event => {
   cfg.voiceName = event.target.value;
   localStorage.setItem("kitt-voice-name", cfg.voiceName);
-  localStorage.setItem("kitt-voice-ai", cfg.voiceAI);
 });
 $("sarcasmEnabled").checked = cfg.sarcasm;
 
