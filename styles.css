@@ -810,3 +810,18 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
     flex-basis:28px!important;width:28px!important;height:135px!important;min-height:135px!important;
   }
 }
+
+
+/* Restore access to voice controls on compact iPhone portrait screens. */
+@media (max-width:1400px) and (orientation:portrait){
+  .dashboard{align-items:flex-start!important;overflow-x:hidden!important;overflow-y:auto!important}
+  .cockpit{height:auto!important;min-height:94svh!important}
+  .center-console{justify-content:flex-start!important;gap:8px!important}
+  .modulator-wrap{flex:0 0 auto!important;min-height:0!important;padding:4px 0!important}
+  .voicebox{flex:0 0 210px!important;height:210px!important;min-height:210px!important}
+  .voice-display .scanner-column,.voice-display .scanner-center-column,.voice-display .scanner-side-column{height:160px!important;min-height:160px!important}
+}
+@media (max-width:380px) and (orientation:portrait){
+  .voicebox{flex-basis:190px!important;height:190px!important;min-height:190px!important}
+  .voice-display .scanner-column,.voice-display .scanner-center-column,.voice-display .scanner-side-column{height:145px!important;min-height:145px!important}
+}
