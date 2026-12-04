@@ -645,3 +645,52 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
     width:40px!important;
   }
 }
+
+
+/* KITT iPhone portrait: decisive size override for the voice modulator.
+   Keep the three columns identical; leave the speech/LED animation logic untouched. */
+@media screen and (max-width:520px) and (orientation:portrait){
+  .center-console{min-height:0!important}
+  .modulator-wrap{
+    flex:0 0 auto!important;
+    min-height:0!important;
+    padding:4px 0!important;
+  }
+  .voicebox{
+    box-sizing:border-box!important;
+    flex:0 0 340px!important;
+    height:340px!important;
+    min-height:340px!important;
+    width:100%!important;
+  }
+  .voice-display{
+    box-sizing:border-box!important;
+    width:100%!important;
+    height:100%!important;
+    padding:6px 2px!important;
+    overflow:visible!important;
+  }
+  .voice-display .scanner-module{
+    width:100%!important;
+    height:100%!important;
+    gap:clamp(10px,3vw,16px)!important;
+    transform:none!important;
+  }
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{
+    box-sizing:border-box!important;
+    flex:0 0 46px!important;
+    width:46px!important;
+    height:260px!important;
+    min-height:260px!important;
+  }
+}
+@media screen and (max-width:380px) and (orientation:portrait){
+  .voicebox{flex-basis:320px!important;height:320px!important;min-height:320px!important}
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column,
+  .voice-display .scanner-side-column{
+    flex-basis:42px!important;width:42px!important;height:245px!important;min-height:245px!important;
+  }
+}
