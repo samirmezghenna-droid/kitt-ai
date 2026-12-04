@@ -91,9 +91,12 @@ function startMeter() {
   const paint = (time) => {
     const box = document.querySelector(".voicebox");
     const speaking = Boolean(box?.classList.contains("speaking") || window.speechSynthesis?.speaking);
-    const centerPhase = (time * 0.9) % 2;
-    const centerPosition = centerPhase <= 1 ? centerPhase * 6 : (2 - centerPhase) * 6;
-    const outwardProgress = ((time * 0.62) % 1) * 4.2;
+    // Même balayage symétrique depuis le milieu pour les trois colonnes.
+    // Les colonnes latérales s'arrêtent avant les deux LED d'extrémité ;
+    // la colonne centrale parcourt toute la hauteur jusqu'aux extrémités.
+    const sweepPhase = (time * 0.62) % 1;
+    const sideProgress = sweepPhase * 2;
+    const centerProgress = sweepPhase * 4;
 
     columns.forEach((column, columnIndex) => {
       const leds = [...column.querySelectorAll("i")];
@@ -109,16 +112,13 @@ function startMeter() {
           return;
         }
 
-        // La colonne centrale garde une bande lumineuse large qui se déplace.
-        // Les côtés se remplissent progressivement du centre vers l'extérieur.
-        // Colonne centrale : les 7 LED restent actives à faible intensité,
-        // tandis qu'une vague lumineuse large traverse réellement la colonne.
-        // Ainsi, le mouvement est visible sur toute la colonne, pas seulement
-        // comme un clignotement isolé d'une LED.
-        const centerWave = Math.max(0, 1 - Math.abs(index - centerPosition) / 2.15);
-        const motionIntensity = isCenter
-          ? 0.30 + centerWave * 0.70
-          : Math.max(0, Math.min(1, outwardProgress - Math.abs(index - middle) + 1));
+        // Même vague qui s'élargit depuis le centre vers le haut et le bas.
+        // Les côtés gardent les LED d'extrémité éteintes ; la centrale les atteint.
+        const progress = isCenter ? centerProgress : sideProgress;
+        const motionIntensity = Math.max(
+          0,
+          Math.min(1, progress - Math.abs(index - middle) + 1)
+        );
         const audioBoost = audioLevel > 0.008 ? Math.min(1.25, 0.82 + audioLevel * 3.2) : 1;
         const intensity = Math.min(1, motionIntensity * audioBoost);
         led.classList.toggle("meter-on", intensity > 0.12);
