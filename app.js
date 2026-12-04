@@ -121,7 +121,7 @@ function startMeter() {
         const usingAudioMeter = audioLevel > 0.008;
         const driveProgress = usingAudioMeter ? 1 + cloudDrive * 3 : localProgress;
         const envelope = usingAudioMeter ? Math.min(1, cloudDrive * 1.8) : localEnvelope;
-        const progress = isCenter ? driveProgress * 2 : driveProgress;
+        const progress = isCenter ? driveProgress : driveProgress * 0.5;
         const motionIntensity = Math.max(
           0,
           Math.min(1, progress - Math.abs(index - middle) + 1)
