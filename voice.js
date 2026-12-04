@@ -4,10 +4,11 @@ let activeAudio = null;
 
 export async function speakKitt(text, chatEndpoint, hooks = {}) {
   if (!chatEndpoint || !window.RTCPeerConnection) return false;
+
   let voiceEndpoint;
   try {
     const endpoint = new URL(chatEndpoint);
-    endpoint.pathname = endpoint.pathname.replace(/\/+$/, "").replace(/\/chat$/i, "") + "/voice";
+    endpoint.pathname = endpoint.pathname.replace(/\\/+$/, "").replace(/\\/chat$/i, "") + "/voice";
     voiceEndpoint = endpoint.toString();
   } catch {
     return false;
@@ -19,10 +20,33 @@ export async function speakKitt(text, chatEndpoint, hooks = {}) {
   audio.playsInline = true;
   let audioContext = null;
   let animationFrame = 0;
+  let resolveAudio;
+  let rejectAudio;
+  let audioTimer;
+  let audioReadySettled = false;
+  const audioReady = new Promise((resolve, reject) => {
+    resolveAudio = () => {
+      if (audioReadySettled) return;
+      audioReadySettled = true;
+      clearTimeout(audioTimer);
+      resolve();
+    };
+    rejectAudio = error => {
+      if (audioReadySettled) return;
+      audioReadySettled = true;
+      clearTimeout(audioTimer);
+      reject(error);
+    };
+  });
+  // Attach a handler immediately; the original promise is still awaited below.
+  audioReady.catch(() => {});
+  audioTimer = setTimeout(() => rejectAudio(new Error("Aucun son reçu du service vocal")), 12000);
+
   activePeer = pc;
   activeAudio = audio;
 
   const cleanup = () => {
+    clearTimeout(audioTimer);
     if (animationFrame) cancelAnimationFrame(animationFrame);
     try { audioContext?.close(); } catch {}
     try { pc.close(); } catch {}
@@ -36,31 +60,44 @@ export async function speakKitt(text, chatEndpoint, hooks = {}) {
   try {
     pc.addTransceiver("audio", { direction: "recvonly" });
     pc.ontrack = event => {
-      const stream = event.streams?.[0];
-      if (!stream) return;
-      audio.srcObject = stream;
-      audio.play().catch(() => {});
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
-        try {
-          audioContext = new AudioContextClass();
-          const source = audioContext.createMediaStreamSource(stream);
-          const analyser = audioContext.createAnalyser();
-          analyser.fftSize = 256;
-          source.connect(analyser);
-          const samples = new Uint8Array(analyser.fftSize);
-          const sample = () => {
-            analyser.getByteTimeDomainData(samples);
-            let sum = 0;
-            for (const value of samples) {
-              const normalized = (value - 128) / 128;
-              sum += normalized * normalized;
-            }
-            hooks.onAudioLevel?.(Math.sqrt(sum / samples.length));
-            animationFrame = requestAnimationFrame(sample);
-          };
-          audioContext.resume().then(sample).catch(() => {});
-        } catch {}
+      try {
+        const stream = event.streams?.[0] ||
+          (event.track && window.MediaStream ? new MediaStream([event.track]) : null);
+        if (!stream) {
+          rejectAudio(new Error("Flux audio distant indisponible"));
+          return;
+        }
+
+        audio.srcObject = stream;
+        audio.play().then(resolveAudio).catch(error => {
+          rejectAudio(new Error("Safari n'a pas autorisé la lecture audio : " + (error?.message || error)));
+        });
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          try {
+            audioContext = new AudioContextClass();
+            const source = audioContext.createMediaStreamSource(stream);
+            const analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+            source.connect(analyser);
+            const samples = new Uint8Array(analyser.fftSize);
+            const sample = () => {
+              if (audioContext?.state !== "running") return;
+              analyser.getByteTimeDomainData(samples);
+              let sum = 0;
+              for (const value of samples) {
+                const normalized = (value - 128) / 128;
+                sum += normalized * normalized;
+              }
+              hooks.onAudioLevel?.(Math.sqrt(sum / samples.length));
+              animationFrame = requestAnimationFrame(sample);
+            };
+            audioContext.resume().then(sample).catch(() => {});
+          } catch {}
+        }
+      } catch (error) {
+        rejectAudio(error);
       }
     };
 
@@ -115,7 +152,9 @@ export async function speakKitt(text, chatEndpoint, hooks = {}) {
       type: "response.create",
       response: { output_modalities: ["audio"] }
     }));
-    await completed;
+
+    // Do not report success until Safari confirms that remote audio is playing.
+    await Promise.all([completed, audioReady]);
     await new Promise(resolve => setTimeout(resolve, 700));
     cleanup();
     hooks.onEnd?.();
