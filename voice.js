@@ -4,27 +4,64 @@ let activeAudio = null;
 
 export async function speakKitt(text, chatEndpoint, hooks = {}) {
   if (!chatEndpoint || !window.RTCPeerConnection) return false;
-  const voiceEndpoint = chatEndpoint.replace(/\/chat\/?$/, "/voice");
+  let voiceEndpoint;
+  try {
+    const endpoint = new URL(chatEndpoint);
+    endpoint.pathname = endpoint.pathname.replace(/\\/+$/, "").replace(/\\/chat$/i, "") + "/voice";
+    voiceEndpoint = endpoint.toString();
+  } catch {
+    return false;
+  }
+
   const pc = new RTCPeerConnection();
   const audio = new Audio();
   audio.autoplay = true;
   audio.playsInline = true;
+  let audioContext = null;
+  let animationFrame = 0;
   activePeer = pc;
   activeAudio = audio;
 
   const cleanup = () => {
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    try { audioContext?.close(); } catch {}
     try { pc.close(); } catch {}
     audio.pause();
     audio.srcObject = null;
     if (activePeer === pc) activePeer = null;
     if (activeAudio === audio) activeAudio = null;
+    hooks.onAudioLevel?.(0);
   };
 
   try {
     pc.addTransceiver("audio", { direction: "recvonly" });
     pc.ontrack = event => {
-      audio.srcObject = event.streams[0];
+      const stream = event.streams?.[0];
+      if (!stream) return;
+      audio.srcObject = stream;
       audio.play().catch(() => {});
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        try {
+          audioContext = new AudioContextClass();
+          const source = audioContext.createMediaStreamSource(stream);
+          const analyser = audioContext.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          const samples = new Uint8Array(analyser.fftSize);
+          const sample = () => {
+            analyser.getByteTimeDomainData(samples);
+            let sum = 0;
+            for (const value of samples) {
+              const normalized = (value - 128) / 128;
+              sum += normalized * normalized;
+            }
+            hooks.onAudioLevel?.(Math.sqrt(sum / samples.length));
+            animationFrame = requestAnimationFrame(sample);
+          };
+          audioContext.resume().then(sample).catch(() => {});
+        } catch {}
+      }
     };
 
     const channel = pc.createDataChannel("oai-events");
@@ -65,7 +102,7 @@ export async function speakKitt(text, chatEndpoint, hooks = {}) {
         }
         if (data.type === "error") {
           clearTimeout(timer);
-          reject(new Error(data.error?.message || "Voice response error"));
+          reject(new Error(data.error?.message || "Realtime voice response error"));
         }
       };
     });
