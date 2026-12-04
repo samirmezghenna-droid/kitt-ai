@@ -96,8 +96,10 @@ function startMeter() {
     // Les colonnes latérales s'arrêtent avant les deux LED d'extrémité ;
     // la colonne centrale parcourt toute la hauteur jusqu'aux extrémités.
     const boundaryAge = lastSpeechBoundaryAt ? performance.now() - lastSpeechBoundaryAt : Infinity;
-    const localEnvelope = Math.max(0, 1 - boundaryAge / 560);
-    const localProgress = 1 + 3 * Math.min(1, boundaryAge / 260);
+    const localEnvelope = Math.max(0, 1 - boundaryAge / 420);
+    // Accélération légère de la vague locale pour mieux coller au début
+    // des mots signalé par iOS, sans rendre le mouvement brutal.
+    const localProgress = 1 + 3 * Math.min(1, boundaryAge / 190);
     const cloudDrive = Math.max(0, Math.min(1, audioLevel * 5));
 
     columns.forEach((column, columnIndex) => {
