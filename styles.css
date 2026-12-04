@@ -222,7 +222,7 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
 
 
 
-/* KITT original voicebox: trois colonnes rouges verticales */
+/* Modulateur vocal KITT : trois colonnes verticales de mêmes dimensions */
 .voicebox{
   width:100%!important;
   height:clamp(150px,24vh,220px)!important;
@@ -243,7 +243,6 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
-  gap:clamp(7px,2vw,12px)!important;
   padding:0!important;
   background:transparent!important;
 }
@@ -252,7 +251,7 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   flex-direction:row!important;
   align-items:center!important;
   justify-content:center!important;
-  gap:clamp(7px,2vw,12px)!important;
+  gap:clamp(8px,2vw,14px)!important;
   width:max-content!important;
   height:100%!important;
   margin:0 auto!important;
@@ -261,19 +260,16 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   border:0!important;
   box-shadow:none!important;
 }
-.voice-display .scanner-column{
+.voice-display .scanner-column,
+.voice-display .scanner-center-column{
   display:flex!important;
   flex-direction:column!important;
   justify-content:space-between!important;
   align-items:stretch!important;
   flex:0 0 auto!important;
-  width:clamp(17px,5vw,25px)!important;
-  height:clamp(92px,15vh,112px)!important;
+  width:clamp(19px,5.5vw,27px)!important;
+  height:clamp(112px,18vh,136px)!important;
   gap:clamp(3px,.55vh,5px)!important;
-}
-.voice-display .scanner-center-column{
-  width:clamp(19px,5.5vw,28px)!important;
-  height:clamp(118px,19vh,142px)!important;
 }
 .voice-display .scanner-column i{
   display:block!important;
@@ -282,7 +278,7 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
   width:100%!important;
   border-radius:1px!important;
   background:linear-gradient(90deg,#68000b 0%,#b90019 50%,#69000c 100%)!important;
-  opacity:.12!important;
+  opacity:.16!important;
   filter:brightness(.72)!important;
   box-shadow:none!important;
   transition:opacity .055s linear,filter .055s linear,box-shadow .055s linear!important;
@@ -292,16 +288,15 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
 }
 @media(max-width:520px){
   .voicebox{height:clamp(150px,23vh,205px)!important}
-  .voice-display .scanner-module{gap:clamp(6px,2vw,10px)!important}
-  .voice-display .scanner-column{width:clamp(17px,5.2vw,23px)!important;height:clamp(92px,15vh,108px)!important}
-  .voice-display .scanner-center-column{width:clamp(19px,5.8vw,26px)!important;height:clamp(116px,19vh,136px)!important}
+  .voice-display .scanner-module{gap:clamp(7px,2vw,11px)!important}
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column{width:clamp(18px,5.5vw,25px)!important;height:clamp(112px,18vh,132px)!important}
 }
 @media(orientation:landscape) and (max-height:520px){
   .voicebox{height:132px!important;min-height:128px!important}
-  .voice-display .scanner-column{height:82px!important}
-  .voice-display .scanner-center-column{height:108px!important}
+  .voice-display .scanner-column,
+  .voice-display .scanner-center-column{height:100px!important}
 }
-
 
 /* Brightness correction: visible red LEDs at rest, vivid scan while speaking */
 .voice-display .scanner-column i{
