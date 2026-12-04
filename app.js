@@ -137,7 +137,7 @@ async function speak(text) {
   }
 
   if (cfg.voiceAI && cfg.endpoint) {
-    speechSynthesis?.cancel();
+    window.speechSynthesis?.cancel();
     activeSpeech = null;
     audioLevel = 0;
     scanner?.classList.add("speaking");
