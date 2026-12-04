@@ -111,8 +111,13 @@ function startMeter() {
 
         // La colonne centrale garde une bande lumineuse large qui se déplace.
         // Les côtés se remplissent progressivement du centre vers l'extérieur.
+        // Colonne centrale : les 7 LED restent actives à faible intensité,
+        // tandis qu'une vague lumineuse large traverse réellement la colonne.
+        // Ainsi, le mouvement est visible sur toute la colonne, pas seulement
+        // comme un clignotement isolé d'une LED.
+        const centerWave = Math.max(0, 1 - Math.abs(index - centerPosition) / 2.15);
         const motionIntensity = isCenter
-          ? Math.max(0, 1 - Math.abs(index - centerPosition) / 2.35)
+          ? 0.30 + centerWave * 0.70
           : Math.max(0, Math.min(1, outwardProgress - Math.abs(index - middle) + 1));
         const audioBoost = audioLevel > 0.008 ? Math.min(1.25, 0.82 + audioLevel * 3.2) : 1;
         const intensity = Math.min(1, motionIntensity * audioBoost);
