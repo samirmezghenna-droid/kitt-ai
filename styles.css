@@ -606,3 +606,42 @@ dialog button{padding:10px;background:#292929;color:#fff;border:1px solid #555;b
     height:150px!important;
   }
 }
+
+
+/* Definitive mobile sizing: prevent the modulator box from shrinking in the cockpit column. */
+@media(max-width:520px){
+  .modulator-wrap{
+    flex:1 0 auto!important;
+    min-height:0!important;
+    justify-content:center!important;
+  }
+  .voicebox{
+    box-sizing:border-box!important;
+    flex:0 0 clamp(270px,38vh,320px)!important;
+    height:clamp(270px,38vh,320px)!important;
+    min-height:270px!important;
+    width:100%!important;
+  }
+  .voice-display{
+    width:100%!important;
+    height:100%!important;
+    padding:8px 4px!important;
+  }
+  .scanner-module{
+    height:100%!important;
+    transform:scale(1.12)!important;
+    transform-origin:center center!important;
+  }
+  .scanner-column,.scanner-center-column,.scanner-side-column{
+    flex:0 0 44px!important;
+    width:44px!important;
+    height:230px!important;
+  }
+}
+@media(max-width:380px){
+  .scanner-module{transform:scale(1.04)!important}
+  .scanner-column,.scanner-center-column,.scanner-side-column{
+    flex-basis:40px!important;
+    width:40px!important;
+  }
+}
