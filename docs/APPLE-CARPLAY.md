@@ -58,3 +58,19 @@ Conserver la PWA actuelle pendant la création d'une application iOS native :
 - Une scène CarPlay s'ouvre avec les templates autorisés.
 - Les commandes vocales, retours audio et actions vers Waze sont testés, y compris sans réseau.
 - La documentation distingue clairement les fonctions iPhone et CarPlay.
+
+
+## Solution de test immédiate avec le module CarPlay ajouté
+
+Le menu du module de l'utilisateur affiche les entrées iOS, Android, AirPlay, AutoLink, AV IN et DVR. Cela suggère une fonction AirPlay distincte du mode CarPlay, mais le modèle exact du boîtier reste à confirmer.
+
+Test à effectuer véhicule stationné :
+1. Quitter le mode CarPlay et revenir au menu principal du boîtier.
+2. Sélectionner **AirPlay** (pas iOS/CarPlay).
+3. Lire les consignes affichées par le boîtier : nom du réseau Wi-Fi et éventuel mot de passe. Ne pas utiliser un mot de passe générique trouvé sur Internet.
+4. Sur l'iPhone, ouvrir le Centre de contrôle > Recopie de l'écran, puis choisir le récepteur affiché par le boîtier.
+5. Ouvrir KITT dans Safari ou depuis l'écran d'accueil. Si l'image est recopiée, le modulateur et l'interface KITT peuvent apparaître sur l'écran du véhicule.
+
+Limites : ce mode est une recopie AirPlay de l'écran iPhone, pas une application CarPlay. Le mode CarPlay classique et la recopie AirPlay sont généralement deux modes distincts ; les commandes tactiles, le son et la stabilité dépendent du boîtier. Si AirPlay ne propose aucun récepteur ou refuse la connexion, il faudra identifier la référence exacte du module avant toute autre modification.
+
+Le modèle et le firmware du module ne sont pas encore connus. Ne pas déclarer la compatibilité tant que ce test n'a pas été effectué sur le boîtier réel.
