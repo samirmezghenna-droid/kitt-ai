@@ -471,8 +471,41 @@ $("saveSettings").onclick = () => {
   localStorage.setItem("kitt-endpoint", cfg.endpoint);
   localStorage.setItem("kitt-voice", cfg.voice);
   localStorage.setItem("kitt-voice-name", cfg.voiceName);
+  localStorage.setItem("kitt-voice-ai", String(cfg.voiceAI));
   localStorage.setItem("kitt-sarcasm", cfg.sarcasm);
   $("connectionLabel").textContent = cfg.endpoint ? "IA CONFIGURÉE" : "MODE LOCAL";
+  if (cfg.voiceAI && !cfg.endpoint) {
+    $("voiceStatus").textContent = "VOIX IA : URL DU SERVICE MANQUANTE";
+  }
+};
+
+$("previewVoiceButton").onclick = () => {
+  if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+    $("voicePreviewStatus").textContent = "Synthèse vocale indisponible sur ce navigateur.";
+    return;
+  }
+  speechSynthesis.cancel();
+  const preview = new SpeechSynthesisUtterance(
+    "Bonjour Samir. Systèmes opérationnels. Je suis prêt à vous assister."
+  );
+  preview.lang = "fr-FR";
+  const selectedName = $("voiceChoice")?.value || cfg.voiceName;
+  const available = frenchVoices();
+  const selected = available.find(item => item.name === selectedName) || frenchVoice();
+  if (selected) {
+    preview.voice = selected;
+    preview.lang = selected.lang;
+    $("voicePreviewStatus").textContent = "Essai : " + selected.name + " (" + selected.lang + ")";
+  } else {
+    $("voicePreviewStatus").textContent = "Voix française par défaut de l’iPhone.";
+  }
+  preview.rate = 0.94;
+  preview.pitch = 0.88;
+  preview.volume = 1;
+  preview.onerror = () => {
+    $("voicePreviewStatus").textContent = "La voix sélectionnée n’a pas pu être lue.";
+  };
+  speechSynthesis.speak(preview);
 };
 
 function tick() {
