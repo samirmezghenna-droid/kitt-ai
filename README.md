@@ -6,11 +6,11 @@ Prototype PWA mobile de KITT AI, assistant inspiré du tableau de bord noir et r
 - Interface noire et rouge, scanner à trois barres animées.
 - Commandes locales : « Bonjour KITT », aide, heure et ouverture de Waze avec destination.
 - Destinations reconnues : « Ouvre Waze et va à la Tour Eiffel », « Navigue vers Lyon », « Conduis-moi à l'aéroport Charles-de-Gaulle ».
-- Synthèse vocale française avec réglage de hauteur et de débit (effet robotique léger, pas un véritable vocodeur).
+- Synthèse vocale française utilisant une voix installée sur l’iPhone, avec essai vocal avant sélection et réglage de hauteur/débit (effet robotique léger, pas un véritable vocodeur).
 - Dictée via Web Speech Recognition si le navigateur l'expose.
 - Mot-clé « Bonjour KITT » au premier plan après activation explicite et permission micro, uniquement si l'API est disponible.
 - Connexion IA facultative par proxy Cloudflare Worker ; la clé API reste côté serveur.
-- Voix IA masculine française facultative via Realtime WebRTC, activable dans les réglages (connexion Internet et consommation API), avec repli automatique sur la voix iPhone.
+- Voix IA distante facultative via Realtime WebRTC, guidée vers un timbre masculin français (connexion Internet et consommation API), avec repli automatique sur la voix iPhone.
 - Modulateur animé avec prise en compte du niveau sonore lorsque la voix IA distante est activée ; animation temporelle conservée avec la synthèse vocale iPhone.
 - Manifeste PWA et cache hors ligne de l'interface.
 
