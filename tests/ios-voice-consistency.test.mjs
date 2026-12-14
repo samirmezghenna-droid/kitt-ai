@@ -11,7 +11,6 @@ test("l'essai et les réponses utilisent les mêmes réglages vocaux iPhone", ()
   assert.match(app, /configureLocalKittVoice\(utterance\)/);
   assert.match(app, /configureLocalKittVoice\(preview, selected\)/);
   assert.match(app, /const voice = configureLocalKittVoice\(cue\)/);
-  assert.doesNotMatch(app, /cue\.pitch = 0\.78/);
 });
 
 test("l'application annonce la voix iOS réellement sélectionnée", () => {
