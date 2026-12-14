@@ -65,15 +65,28 @@ function populateVoiceChoices() {
   else picker.value = "";
 }
 
+// Réglages communs à l'essai et à toutes les réponses vocales locales.
+const KITT_VOICE_RATE = 0.94;
+const KITT_VOICE_PITCH = 0.88;
+
 function frenchVoice() {
   const voices = frenchVoices();
   if (cfg.voiceName) {
     const chosen = voices.find(item => item.name === cfg.voiceName);
     if (chosen) return chosen;
   }
-  // Choix automatique : voix française disponible, en privilégiant une voix masculine connue.
-  return voices.find(item => /thomas|paul|nicolas|henri|antoine|alexandre|male|homme/i.test(item.name)) ||
-    voices.find(item => /fr[-_]fr/i.test(item.lang)) || voices[0] || null;
+  // iOS ne fournit pas de métadonnée fiable sur le genre d'une voix.
+  // On privilégie une voix française de France, sans prétendre garantir un timbre masculin.
+  return voices.find(item => /fr[-_]fr/i.test(item.lang)) || voices[0] || null;
+}
+
+function configureLocalKittVoice(utterance, voice = frenchVoice()) {
+  utterance.lang = voice?.lang || "fr-FR";
+  if (voice) utterance.voice = voice;
+  utterance.rate = KITT_VOICE_RATE;
+  utterance.pitch = KITT_VOICE_PITCH;
+  utterance.volume = 1;
+  return voice;
 }
 
 let activeSpeech = null;
@@ -187,16 +200,11 @@ async function speak(text) {
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   activeSpeech = utterance;
-  utterance.lang = "fr-FR";
-  utterance.rate = 1.0;
-  utterance.pitch = 1.0;
-  utterance.volume = 1;
-
-  const voice = frenchVoice();
-  if (voice) {
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-  }
+  const voice = configureLocalKittVoice(utterance);
+  const voiceStatus = $("voiceStatus");
+  if (voiceStatus) voiceStatus.textContent = voice
+    ? "VOIX KITT : " + voice.name + " (" + voice.lang + ")"
+    : "VOIX KITT : française par défaut d’iOS";
 
   scanner?.classList.add("speaking");
   startMeter();
@@ -357,14 +365,11 @@ function startMic(Recognition) {
   if (cfg.voice && window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined") {
     speechSynthesis.cancel();
     const cue = new SpeechSynthesisUtterance("Je vous écoute.");
-    cue.lang = "fr-FR";
-    const voice = frenchVoice();
-    if (voice) {
-      cue.voice = voice;
-      cue.lang = voice.lang;
-    }
-    cue.rate = 0.94;
-    cue.pitch = 0.78;
+    const voice = configureLocalKittVoice(cue);
+    const voiceStatus = $("voiceStatus");
+    if (voiceStatus) voiceStatus.textContent = voice
+      ? "VOIX KITT : " + voice.name + " (" + voice.lang + ")"
+      : "VOIX KITT : française par défaut d’iOS";
     cue.onend = () => {
       if (!recognition) beginRecognition(Recognition);
     };
@@ -488,20 +493,13 @@ $("previewVoiceButton").onclick = () => {
   const preview = new SpeechSynthesisUtterance(
     "Bonjour Samir. Systèmes opérationnels. Je suis prêt à vous assister."
   );
-  preview.lang = "fr-FR";
   const selectedName = $("voiceChoice")?.value || cfg.voiceName;
   const available = frenchVoices();
   const selected = available.find(item => item.name === selectedName) || frenchVoice();
-  if (selected) {
-    preview.voice = selected;
-    preview.lang = selected.lang;
-    $("voicePreviewStatus").textContent = "Essai : " + selected.name + " (" + selected.lang + ")";
-  } else {
-    $("voicePreviewStatus").textContent = "Voix française par défaut de l’iPhone.";
-  }
-  preview.rate = 0.94;
-  preview.pitch = 0.88;
-  preview.volume = 1;
+  configureLocalKittVoice(preview, selected);
+  $("voicePreviewStatus").textContent = selected
+    ? "Essai : " + selected.name + " (" + selected.lang + ")"
+    : "Voix française par défaut de l’iPhone.";
   preview.onerror = () => {
     $("voicePreviewStatus").textContent = "La voix sélectionnée n’a pas pu être lue.";
   };
