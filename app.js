@@ -365,14 +365,11 @@ function startMic(Recognition) {
   if (cfg.voice && window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined") {
     speechSynthesis.cancel();
     const cue = new SpeechSynthesisUtterance("Je vous écoute.");
-    cue.lang = "fr-FR";
-    const voice = frenchVoice();
-    if (voice) {
-      cue.voice = voice;
-      cue.lang = voice.lang;
-    }
-    cue.rate = 0.94;
-    cue.pitch = 0.78;
+    const voice = configureLocalKittVoice(cue);
+    const voiceStatus = $("voiceStatus");
+    if (voiceStatus) voiceStatus.textContent = voice
+      ? "VOIX KITT : " + voice.name + " (" + voice.lang + ")"
+      : "VOIX KITT : française par défaut d’iOS";
     cue.onend = () => {
       if (!recognition) beginRecognition(Recognition);
     };
