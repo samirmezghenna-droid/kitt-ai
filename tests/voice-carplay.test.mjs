@@ -15,7 +15,7 @@ test("l'utilisateur peut écouter la voix française choisie avant de l'enregist
   assert.match(html, /id="previewVoiceButton"/);
   assert.match(app, /previewVoiceButton/);
   assert.match(app, /new SpeechSynthesisUtterance\(/);
-  assert.match(app, /preview\.voice = selected/);
+  assert.match(app, /configureLocalKittVoice\(preview, selected\)/);
 });
 
 test("la documentation distingue AirPlay miroir et véritable application CarPlay", () => {
