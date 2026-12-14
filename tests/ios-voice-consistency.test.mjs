@@ -20,9 +20,12 @@ test("l'application annonce la voix iOS réellement sélectionnée sans inventer
 });
 
 
-test("Daniel reste visible même si iOS le déclare dans une langue non française", () => {
+test("KITT ne propose que des voix françaises et privilégie Thomas", () => {
   assert.match(app, /function selectableKittVoices\(\)/);
-      assert.ok(app.includes("/\\bdaniel\\b/i.test(item.name)"));
+  assert.match(app, /filter\(item => item\.lang\?\.toLowerCase\(\)\.startsWith\("fr"\)\)/);
   assert.match(app, /const voices = selectableKittVoices\(\)/);
   assert.match(app, /const available = selectableKittVoices\(\)/);
+  assert.match(app, /\\bthomas\\b/i.test(item.name)/);
+  assert.match(app, /fr\\[-_\\]fr/i.test(item.lang)/);
+  assert.doesNotMatch(app, /Daniel reste visible même si iOS le déclare/);
 });
