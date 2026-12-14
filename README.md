@@ -17,7 +17,7 @@ Prototype PWA mobile de KITT AI, assistant inspiré du tableau de bord noir et r
 ## Limites
 - Aucune écoute permanente en arrière-plan : iOS peut suspendre Safari lorsque l'app passe en arrière-plan.
 - La reconnaissance vocale dépend du navigateur et de la version iOS. Sinon, utilisez la saisie ou la dictée iOS du clavier.
-- Sans option « Voix IA KITT », la voix dépend des voix françaises installées sur l’iPhone. La voix IA nécessite Internet et entraîne une consommation facturée par l’API ; elle ne clone pas la voix d’un acteur.
+- Sans option « Voix IA KITT », la voix dépend des voix françaises installées et exposées à Safari par l’iPhone. Dans Réglages > Accessibilité > Contenu énoncé > Voix, vous pouvez consulter les voix disponibles et télécharger une qualité améliorée lorsqu’elle est proposée ; après téléchargement, fermez puis rouvrez KITT et vérifiez la liste dans ses réglages. La disponibilité dans Safari varie selon iOS : seule la liste affichée par KITT peut être sélectionnée. Écoutez les essais pour choisir un timbre masculin si une voix adaptée est proposée ; le nom d’une voix ne permet pas de garantir son genre. La voix IA nécessite Internet et entraîne une consommation facturée par l’API ; elle ne clone pas la voix d’un acteur.
 - L'IA n'est pas connectée par défaut : sans Worker, seules les commandes locales fonctionnent.
 - Waze est ouvert via son lien universel ; l'application Waze doit être installée pour basculer dans celle-ci.
 - CarPlay n'est pas implémenté. Une PWA ne peut pas se déclarer application CarPlay.
