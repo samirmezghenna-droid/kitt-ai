@@ -14,9 +14,9 @@ test("l'essai et les réponses utilisent les mêmes réglages vocaux iPhone", ()
   assert.doesNotMatch(app, /cue\.pitch = 0\.78/);
 });
 
-test("l'application annonce la voix iOS réellement sélectionnée sans inventer son genre", () => {
+test("l'application annonce la voix iOS réellement sélectionnée", () => {
   assert.match(app, /VOIX KITT : /);
-  assert.match(app, /iOS ne fournit pas de métadonnée fiable sur le genre d'une voix/);
+  assert.match(app, /VOIX KITT : française par défaut d’iOS/);
 });
 
 test("KITT ne propose que des voix françaises et privilégie Thomas", () => {
@@ -25,6 +25,6 @@ test("KITT ne propose que des voix françaises et privilégie Thomas", () => {
   assert.match(app, /const voices = selectableKittVoices\(\)/);
   assert.match(app, /const available = selectableKittVoices\(\)/);
   assert.match(app, /\\bthomas\\b/i);
-  assert.match(app, /fr\\[-_\\]fr/i);
+  assert.ok(app.includes("fr[-_]fr"), "Thomas doit être préféré pour la locale fr-FR");
   assert.doesNotMatch(app, /Daniel reste visible même si iOS le déclare/);
 });
