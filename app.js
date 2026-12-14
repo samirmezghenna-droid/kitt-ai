@@ -58,7 +58,7 @@ function frenchVoices() {
 // On le conserve explicitement dans le menu, sans afficher toutes les voix étrangères.
 function selectableKittVoices() {
   return (speechSynthesis?.getVoices() || [])
-    .filter(item => item.lang?.toLowerCase().startsWith("fr") || /\\bdaniel\\b/i.test(item.name))
+    .filter(item => item.lang?.toLowerCase().startsWith("fr") || /\bdaniel\b/i.test(item.name))
     .sort((a, b) => a.name.localeCompare(b.name, "fr") || a.lang.localeCompare(b.lang));
 }
 
