@@ -54,8 +54,7 @@ function frenchVoices() {
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }
 
-// Daniel peut être exposé par iOS avec une langue différente de fr-FR.
-// On le conserve explicitement dans le menu, sans afficher toutes les voix étrangères.
+// KITT ne propose que les voix françaises afin d'éviter toute lecture anglaise.
 function selectableKittVoices() {
   // KITT ne propose que des voix françaises : une voix anglaise ne doit
   // jamais être sélectionnée pour lire les réponses en français.
