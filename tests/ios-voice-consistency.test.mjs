@@ -19,13 +19,12 @@ test("l'application annonce la voix iOS réellement sélectionnée sans inventer
   assert.match(app, /iOS ne fournit pas de métadonnée fiable sur le genre d'une voix/);
 });
 
-
 test("KITT ne propose que des voix françaises et privilégie Thomas", () => {
   assert.match(app, /function selectableKittVoices\(\)/);
   assert.match(app, /filter\(item => item\.lang\?\.toLowerCase\(\)\.startsWith\("fr"\)\)/);
   assert.match(app, /const voices = selectableKittVoices\(\)/);
   assert.match(app, /const available = selectableKittVoices\(\)/);
-  assert.match(app, /\\bthomas\\b/i.test(item.name)/);
-  assert.match(app, /fr\\[-_\\]fr/i.test(item.lang)/);
+  assert.match(app, /\\bthomas\\b/i);
+  assert.match(app, /fr\\[-_\\]fr/i);
   assert.doesNotMatch(app, /Daniel reste visible même si iOS le déclare/);
 });
