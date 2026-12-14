@@ -57,8 +57,10 @@ function frenchVoices() {
 // Daniel peut être exposé par iOS avec une langue différente de fr-FR.
 // On le conserve explicitement dans le menu, sans afficher toutes les voix étrangères.
 function selectableKittVoices() {
+  // KITT ne propose que des voix françaises : une voix anglaise ne doit
+  // jamais être sélectionnée pour lire les réponses en français.
   return (speechSynthesis?.getVoices() || [])
-    .filter(item => item.lang?.toLowerCase().startsWith("fr") || /\bdaniel\b/i.test(item.name))
+    .filter(item => item.lang?.toLowerCase().startsWith("fr"))
     .sort((a, b) => a.name.localeCompare(b.name, "fr") || a.lang.localeCompare(b.lang));
 }
 
@@ -83,9 +85,12 @@ function frenchVoice() {
     const chosen = voices.find(item => item.name === cfg.voiceName);
     if (chosen) return chosen;
   }
-  // iOS ne fournit pas de métadonnée fiable sur le genre d'une voix.
-  // On privilégie une voix française de France, sans prétendre garantir un timbre masculin.
-  return voices.find(item => /fr[-_]fr/i.test(item.lang)) || voices[0] || null;
+  // Thomas est la voix masculine française déjà disponible sur l'iPhone.
+  // On la privilégie, puis on retombe sur une autre voix fr-FR si elle manque.
+  return voices.find(item => /\bthomas\b/i.test(item.name) && /fr[-_]fr/i.test(item.lang))
+    || voices.find(item => /fr[-_]fr/i.test(item.lang))
+    || voices[0]
+    || null;
 }
 
 function configureLocalKittVoice(utterance, voice = frenchVoice()) {
