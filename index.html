@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./assets/kitt-icon.svg">
-<link rel="stylesheet" href="./styles.css?v=74">
+<link rel="stylesheet" href="./styles.css?v=75">
 <title>KITT — Knight Industries Two Thousand</title>
 </head>
 <body>
@@ -56,11 +56,11 @@
 </section>
 </main>
 <dialog id="settingsDialog"><form method="dialog"><div class="heading">RÉGLAGES SYSTÈME <button>×</button></div><label>URL du service IA (Worker sécurisé)<input id="aiEndpoint" type="url" placeholder="https://mon-worker.example.workers.dev/chat"></label><p class="hint">Laissez vide pour les commandes locales. Ne placez jamais une clé API ici.</p><label>Voix française de KITT<select id="voiceChoice"><option value="">Voix française automatique</option></select></label>
-<p class="hint">Choisissez une voix française disponible sur l’iPhone, puis écoutez-la avant d’enregistrer. Le rendu masculin dépend de la voix réellement fournie par iOS.</p>
+<p class="hint">Choisissez une voix disponible sur l’iPhone, puis écoutez-la avant d’enregistrer. Daniel est affiché même si iOS lui attribue une langue différente. Le rendu dépend de la voix réellement fournie par iOS.</p>
 <button id="previewVoiceButton" type="button" class="system-check">ÉCOUTER UN ESSAI DE VOIX</button>
 <p id="voicePreviewStatus" class="hint" aria-live="polite">Aucun essai lancé.</p>
 <label><input id="voiceEnabled" type="checkbox" checked> Réponses vocales</label><label><input id="voiceAIEnabled" type="checkbox"> Voix IA KITT (connexion Internet et consommation API)</label>
 <p class="hint">La voix IA distante nécessite une URL Worker et une clé API configurée côté serveur. Elle peut produire une voix masculine guidée, mais son usage est payant selon la consommation du fournisseur.</p><label><input id="sarcasmEnabled" type="checkbox" checked> Humour sarcastique</label><button id="saveSettings" value="save">ENREGISTRER</button></form></dialog>
-<script type="module" src="./app.js?v=74"></script>
+<script type="module" src="./app.js?v=75"></script>
 </body>
 </html>
