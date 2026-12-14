@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 
 test("l'essai et les réponses utilisent les mêmes réglages vocaux iPhone", () => {
-  assert.match(app, /const KITT_VOICE_RATE = 0\.94/);
-  assert.match(app, /const KITT_VOICE_PITCH = 0\.88/);
+  assert.ok(app.includes("const KITT_VOICE_RATE = 0.90"));
+  assert.ok(app.includes("const KITT_VOICE_PITCH = 0.78"));
   assert.match(app, /function configureLocalKittVoice\(utterance, voice = frenchVoice\(\)\)/);
   assert.match(app, /configureLocalKittVoice\(utterance\)/);
   assert.match(app, /configureLocalKittVoice\(preview, selected\)/);
