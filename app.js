@@ -75,8 +75,8 @@ function populateVoiceChoices() {
 }
 
 // Réglages communs à l'essai et à toutes les réponses vocales locales.
-const KITT_VOICE_RATE = 0.94;
-const KITT_VOICE_PITCH = 0.88;
+const KITT_VOICE_RATE = 0.90;
+const KITT_VOICE_PITCH = 0.78;
 
 function frenchVoice() {
   const voices = selectableKittVoices();
