@@ -54,10 +54,18 @@ function frenchVoices() {
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }
 
+// Daniel peut être exposé par iOS avec une langue différente de fr-FR.
+// On le conserve explicitement dans le menu, sans afficher toutes les voix étrangères.
+function selectableKittVoices() {
+  return (speechSynthesis?.getVoices() || [])
+    .filter(item => item.lang?.toLowerCase().startsWith("fr") || /\\bdaniel\\b/i.test(item.name))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr") || a.lang.localeCompare(b.lang));
+}
+
 function populateVoiceChoices() {
   const picker = $("voiceChoice");
   if (!picker || !window.speechSynthesis) return;
-  const voices = frenchVoices();
+  const voices = selectableKittVoices();
   const previous = cfg.voiceName;
   picker.replaceChildren(new Option("Voix française automatique", ""));
   voices.forEach(item => picker.add(new Option(item.name + " — " + item.lang, item.name)));
@@ -70,7 +78,7 @@ const KITT_VOICE_RATE = 0.94;
 const KITT_VOICE_PITCH = 0.88;
 
 function frenchVoice() {
-  const voices = frenchVoices();
+  const voices = selectableKittVoices();
   if (cfg.voiceName) {
     const chosen = voices.find(item => item.name === cfg.voiceName);
     if (chosen) return chosen;
@@ -494,7 +502,7 @@ $("previewVoiceButton").onclick = () => {
     "Bonjour Samir. Systèmes opérationnels. Je suis prêt à vous assister."
   );
   const selectedName = $("voiceChoice")?.value || cfg.voiceName;
-  const available = frenchVoices();
+  const available = selectableKittVoices();
   const selected = available.find(item => item.name === selectedName) || frenchVoice();
   configureLocalKittVoice(preview, selected);
   $("voicePreviewStatus").textContent = selected
